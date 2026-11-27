@@ -8,6 +8,8 @@ Her full name is ショウジョウバエ. A public male *Drosophila* connectome
 
 WebGPU online preview (v0.3.0): [Shouko · ショウコ · Studio](https://shouko.snowy.moe/)
 
+**v0.4.0 software** adds the 18-joint goal-task research tools and their documented results. See the [release notes](research/releases/v0.4.0/RELEASE.md) and [reproduction guide](research/releases/v0.4.0/REPRODUCE.md).
+
 **Latest weights: [v0.3.0 — directional walking](https://github.com/Moemu/Shouko/releases/tag/v0.3.0).** Two fixed checkpoints each pass 72/72 held-out trials. All nine 120-second walks per model stay within 2 m of the starting centerline throughout. [Model card](research/releases/v0.3.0/MODEL_CARD.md) · [Download and run](research/releases/v0.3.0/REPRODUCE.md).
 
 The online preview has used v0.3.0 primary checkpoint `1e1c3160` since 2026-10-01. The Yumi images below show the same checkpoint in a local browser. The default studio installation remains on v0.2.0. See [preview deployment checks](docs/PREVIEW.md#v030-production-update-2026-10-01).

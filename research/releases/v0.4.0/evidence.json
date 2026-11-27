@@ -1,0 +1,90 @@
+{
+  "schema": "shouko_experiment_summary_v1",
+  "records": {
+    "local-coverage": {
+      "source": "runs/approach_holding_20261117/learning/summary.json",
+      "source_sha256": "ad19cd6efad997302a19c74537bcdcf762aec949800f33ec779b8ec3f73f5d6a",
+      "summary": {
+        "branch": "route_uncertainty_stop",
+        "passed_sources": {
+          "near": 0,
+          "mixed": 0
+        },
+        "actual_transitions": 1572864,
+        "attempted_transitions": 1572864,
+        "complete_comparison": true
+      }
+    },
+    "holding": {
+      "source": "runs/goal_braking_20261117/learning/summary.json",
+      "source_sha256": "239addf0140448905dbe0c2c93a74df0a17f491c13994c4a7d372b34d4c4406d",
+      "summary": {
+        "branch": "baseline_preferred",
+        "passed_seeds": {
+          "baseline": 3,
+          "potential": 3
+        },
+        "actual_transitions": 1572864,
+        "independent_sources": 1
+      }
+    },
+    "return-to-two-metres": {
+      "source": "runs/goal_braking_20261117/transfer/summary.json",
+      "source_sha256": "7d67363c7197e9d9d2c8f44e75b1724a3f2ceedfd42879f4e62c39cb160ace0f",
+      "summary": {
+        "branch": "route_uncertainty_stop",
+        "passed_seeds": {
+          "initial": 0,
+          "baseline": 0,
+          "potential": 0
+        },
+        "evaluated_seeds": {
+          "initial": 3,
+          "baseline": 3,
+          "potential": 3
+        },
+        "read_only_transitions": 4500
+      }
+    },
+    "physical-replay": {
+      "source": "runs/final_route_audit_20261127/audit.json",
+      "source_sha256": "90894509cd5adb97da2bc7f47e670e5650f624eaefb8937ef76ee55979f47d50",
+      "summary": {
+        "physical": {
+          "sources": {
+            "runs/local_goal_factorial_20261116/screen/reset.npz": "66edce78d531fce04029fe3c2b21b21664cc39279236a5de1811a966d118546c",
+            "runs/local_goal_factorial_20261116/screen/eval_iid_zero_1402_native/trace.npz": "08c1bfd74cd93607fcd4156eecc383a48f079b74af3fdf45c957b7455be346be",
+            "runs/goal_braking_20261117/diagnostic/forks/fork_1402_145.npz": "6042c6f07db6232182afd43858d95f296863d0664bbdd4a48f6a28f0cb590a55"
+          },
+          "fork_error": {
+            "qpos": 0.0,
+            "qvel": 0.0,
+            "elapsed": 0.0,
+            "dwell": 0.0,
+            "target": 0.0,
+            "origin": 0.0
+          },
+          "final": {
+            "time": 4.419999999999994,
+            "distance": 0.20921104563639972,
+            "speed": 0.028931008871722542,
+            "dwell": 1.0000000000000004,
+            "reward": 0.9996974709735731,
+            "progress": -0.0002905687504669019,
+            "work_j": 0.011960275960117034,
+            "penetration": 5.180323976882589e-05,
+            "joint_limit_error": 0.0007342660299166954,
+            "reason": "complete"
+          },
+          "steps": 221,
+          "work_j": 3707.602825755057,
+          "raw_return": -0.9168138713914565,
+          "zero_cost_return": 2.7907889543636,
+          "max_penetration_m": 0.016679993844175407,
+          "max_joint_limit_error_rad": 0.018476788278864387,
+          "trace_sha256": "94fa2ac5e72c00228f4ccfe686e4a1fc83248af1dd8102b6e65e20d022d0a0be"
+        }
+      }
+    }
+  }
+}

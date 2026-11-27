@@ -8,6 +8,8 @@
 
 WebGPU 在线预览（v0.3.0）： [Shouko · ショウコ · Studio](https://shouko.snowy.moe/)
 
+**v0.4.0 软件**交付 18 关节目标任务的实验工具与结果。详见[发行说明](research/releases/v0.4.0/RELEASE.md)与[复现指南](research/releases/v0.4.0/REPRODUCE.md)。
+
 **最新权重：[v0.3.0——方向稳定性检查点](https://github.com/Moemu/Shouko/releases/tag/v0.3.0)。** 两份固定检查点各通过 72/72 留出测试。每个模型的 9 次 120 秒长走，全程均未偏离起始中线超过 2 米。[模型卡](research/releases/v0.3.0/MODEL_CARD.md) · [下载与运行](research/releases/v0.3.0/REPRODUCE.md)。
 
 在线预览已于 2026-10-01 切换到 v0.3.0 主检查点 `1e1c3160`。下方 Yumi 图片来自同一检查点的本地浏览器预览。默认工作室安装仍为 v0.2.0。见[预览部署检查](docs/PREVIEW.md#v030-production-update-2026-10-01)。
