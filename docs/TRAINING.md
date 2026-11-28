@@ -227,6 +227,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Coverage process failed; inspect preserved evi
 
 远端复现包已在本机 Ubuntu 24.04 WSL2 的干净 Python 3.12 环境完成依赖安装、CUDA 测试和 52 条归档轨迹复核。随后提供的 AutoDL RTX 4090 D 实例也通过依赖安装、CUDA 测试和相同轨迹复核。远端训练与实例保留预算仍待确认。[AutoDL 实例预检](../research/experiments/GOAL_TEACHER_20261127.md#autodl-实例预检2026-11-28)
 
+用户随后在 AutoDL 启动了一轮有上限的监督训练。以冻结岭读出为起点，用同一批 17 条示范训练感觉编码和读出 180 次。与原冻结读出在 12 个新扰动上配对比较，两臂均为 0/12。原起点最小距离从 0.3515 米降至 0.2721 米，连续停留均为 0。[远端训练结果](../research/experiments/GOAL_TEACHER_20261127.md#autodl-感觉编码训练结果2026-11-28)
+
 ## 历史世系（G1 时代）
 
 项目前两代在 G1 代理身体上完成，以下命令仍可复现。G1 是宇树（Unitree）的人形机器人模型：子图原型经冻结的官方步态策略驱动 G1，云端全图则整路径训练、直接输出 12 个关节目标。
