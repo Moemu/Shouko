@@ -4,20 +4,23 @@
 
 ## Python 后端
 
-`app/` 保留 `python -m app.<模块>` 入口。实验复现命令与证据清单依赖现有模块路径。
-
-| 功能 | 入口与模块 |
+| 路径 | 用途 |
 | --- | --- |
-| 工作室服务 | [`studio_server.py`](../app/studio_server.py) 提供 API 和实时仿真。`training_control.py` 管理训练进程。 |
-| 连接组 | `prepare.py` 导入数据。`full_graph.py` 构建全图。`full_brain.py` 实现感觉编码与推理。 |
-| 物理身体 | `sim.py` 驱动 MuJoCo。`gpu_body.py` 提供 GPU 批量仿真。`yumi_skeleton.py` 和 `yumi_description/` 存放骨架工具与身体模型。 |
-| 行走训练与评估 | `train_full.py`、`ppo_yumi.py`、`imitate_yumi.py` 和 `train_sensory_readout.py` 负责训练。`evaluate_locomotion.py`、`evaluate_direction.py` 和 `release_evidence.py` 负责评估与证据绑定。 |
-| 目标驱动研究 | `free_body.py`、`goal_task.py`、`local_goal.py`、`braking_task.py` 和 `coverage_goal.py` 定义身体与任务。`ppo_goal.py` 和 `train_goal_graph_encoder.py` 负责训练。`evaluate_*goal.py` 和 `verify_*goal.py` 负责评估与复核。 |
-| 浏览器预览 | `export_preview_weights.py` 导出权重包。`serve_preview.py` 提供本地静态服务。 |
-| 后端测试 | `test_*.py` 与被测模块同目录。使用 `python -m app.test_<模块>` 运行。仿真与 CUDA 测试需要对应环境。 |
-| 历史服务 | `server.py` 是子图原型。`cloud_server.py` 服务早期云端预览。 |
+| [`app/studio_server.py`](../app/studio_server.py)、`app/launch_cloud.py` | 工作室 API、实时仿真入口与云端进程启动 |
+| [`app/connectome/`](../app/connectome/) | MaleCNS 数据导入、全图构建与稀疏推理 |
+| [`app/physics/`](../app/physics/)、`app/yumi_description/` | G1 和 Yumi 的 CPU/CUDA 物理、骨架工具及模型资源 |
+| [`app/training/`](../app/training/) | 共享策略、恢复课程、价值诊断与训练进程控制 |
+| [`app/locomotion/training/`](../app/locomotion/training/)、[`evaluation/`](../app/locomotion/evaluation/) | 步行模仿、PPO 微调、步态、方向与发行证据 |
+| [`app/goal/`](../app/goal/) | 18 关节身体、目标任务和检查点合同。子目录 `training/`、`evaluation/` 与 `diagnostics/` 分别放训练、评估与诊断。 |
+| [`app/preview/`](../app/preview/) | 权重导出与本地静态预览 |
+| [`app/legacy/`](../app/legacy/) | 8,192 神经元子图原型与早期云端服务 |
+| [`app/tests/`](../app/tests/) | 工作室测试、`goal/` 目标任务测试与 `locomotion/` 步行测试 |
 
-训练命令见[训练指南](TRAINING.md)。实验记录按日期保存在 [`research/experiments/`](../research/experiments/)。
+从仓库根目录使用完整模块路径运行。例如，`python -m app.tests.test_training_control` 运行训练控制测试。训练、评估与诊断的当前命令见[训练指南](TRAINING.md)。
+
+### 复核历史结果
+
+旧实验和发行包记录了当时的模块路径与源码哈希。若需逐文件复核，使用记录指定的提交、发行标签或源码快照。可用 `git worktree add --detach ../shouko-replay <commit>` 单独检出。目录整理前的源码可在 `b6094e2` 查看。复核前按原记录准备对应检查点、数据和运行证据。
 
 ## 前端
 

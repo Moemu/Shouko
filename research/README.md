@@ -2,12 +2,14 @@
 
 research/ 专门存放实验过程记录与提案：根目录放主报告与当前修正交接，其余按 提案讨论 / 实验记录 / 角色与身体 / 外部参考 / 溯源数据 / 发行准备 分层。面向使用者的复现与部署指南（LOCAL、CLOUD、PREVIEW、TRAINING）在仓库根目录的 `docs/`。
 
+历史命令与源码哈希的复核方式见[仓库索引](../docs/REPOSITORY.md#复核历史结果)。
+
 ## 固定路径（代码与脚本依赖，移动前必须同步改引用）
 
 | 路径 | 依赖方 |
 |---|---|
-| `REPORT.md` | `app/server.py` `/api/report` 直接服务 |
-| `../docs/LOCAL.md`、`../docs/CLOUD.md` | `app/cloud_server.py` `/api/report`；`cloud.ps1` 打包上云；`start.ps1` 错误提示 |
+| `REPORT.md` | `app/legacy/server.py` `/api/report` 直接服务 |
+| `../docs/LOCAL.md`、`../docs/CLOUD.md` | `app/legacy/cloud_server.py` `/api/report`；`cloud.ps1` 打包上云；`start.ps1` 错误提示 |
 | `provenance/provenance.json` | `setup.ps1` 资产哈希校验 |
 
 ## 根目录

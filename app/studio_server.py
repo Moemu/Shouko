@@ -30,10 +30,10 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .full_brain import ConnectomePolicy, ROOT, checkpoint_configuration
-from .sim import Body
-from .evaluate_full import interface_digest
-from .release_evidence import matches_checkpoint, body_xml_hashes
+from app.connectome.full_brain import ConnectomePolicy, ROOT, checkpoint_configuration
+from app.physics.sim import Body
+from app.locomotion.evaluation.evaluate_full import interface_digest
+from app.locomotion.evaluation.release_evidence import matches_checkpoint, body_xml_hashes
 
 DEVICE = os.environ.get('FLYBODY_DEVICE', 'cuda' if torch.cuda.is_available() else 'cpu')
 
@@ -226,7 +226,9 @@ ACTIVE_PHASES = ['starting', 'initializing', 'collecting', 'training', 'evaluati
 
 
 def external_training(robot):
-    modules = ('app.train_full',) if robot == 'g1' else ('app.train_yumi', 'app.ppo_yumi')
+    trainers = ('train_full',) if robot == 'g1' else ('train_yumi', 'ppo_yumi')
+    # A trainer launched before a code update can outlive the studio.
+    modules = {f'{package}.{trainer}' for trainer in trainers for package in ('app', 'app.locomotion.training')}
     for process in psutil.process_iter(['pid', 'cmdline']):
         command = process.info['cmdline'] or []
         if not any(command[i:i+2] == ['-m', module]
@@ -524,7 +526,7 @@ def train(options: TrainingOptions | None = None):
         ppo = robot == 'yumi'
         if ppo and not options.warm_start:
             raise HTTPException(409, 'Yumi PPO requires a Yumi checkpoint warm start')
-        command = [sys.executable, '-u', '-m', 'app.ppo_yumi' if ppo else 'app.train_full',
+        command = [sys.executable, '-u', '-m', 'app.locomotion.training.ppo_yumi' if ppo else 'app.locomotion.training.train_full',
                    '--worlds', str(options.worlds), '--max-seconds', str(options.max_seconds)]
         if ppo:
             command += ['--minibatch', str(options.minibatch), '--steps', str(options.steps)]
@@ -661,7 +663,7 @@ def start_evaluation(options: EvaluationOptions | None = None):
             snapshot.unlink()
             raise HTTPException(409, 'Checkpoint changed; wait for the preview to reload it')
         output = directory/'heldout.json'
-        command = [sys.executable, '-u', '-m', 'app.evaluate_full', '--robot', robot,
+        command = [sys.executable, '-u', '-m', 'app.locomotion.evaluation.evaluate_full', '--robot', robot,
                    '--checkpoint', str(snapshot), '--output', str(output),
                    '--seconds', str(options.seconds), '--device', DEVICE]
         if options.quick:

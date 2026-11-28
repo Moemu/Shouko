@@ -34,14 +34,14 @@ if (Test-Path -LiteralPath $taskYumiMeta.file) {
 } else {
     Write-Host "Optional Yumi VRM missing ($($taskYumiMeta.file)); the page falls back to the default avatar. See research/avatar/YUMI.md."
 }
-.venv/Scripts/python.exe -m app.prepare
+.venv/Scripts/python.exe -m app.connectome.prepare
 if ($LASTEXITCODE -ne 0) { throw 'Data preparation failed.' }
 if (-not (Test-Path -LiteralPath 'runs/best.npz')) {
-    .venv/Scripts/python.exe -m app.train
+    .venv/Scripts/python.exe -m app.legacy.train
     if ($LASTEXITCODE -ne 0) { throw 'Training failed.' }
 }
 npm run build
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-.venv/Scripts/python.exe -m app.check
+.venv/Scripts/python.exe -m app.legacy.check
 if ($LASTEXITCODE -ne 0) { throw 'Validation failed.' }
 Write-Host 'Ready. Run .\start.ps1 -Body g1 (or -Body yumi; the page can also switch bodies).'

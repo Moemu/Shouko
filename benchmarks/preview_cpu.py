@@ -13,8 +13,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.full_brain import ConnectomePolicy, checkpoint_configuration
-from app.sim import Body
+from app.connectome.full_brain import ConnectomePolicy, checkpoint_configuration
+from app.physics.sim import Body
 
 robot = sys.argv[1] if len(sys.argv) > 1 else 'yumi'
 checkpoint = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('runs/yumi/best.pt')

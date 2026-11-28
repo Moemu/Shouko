@@ -37,7 +37,7 @@
 
 这是本轮范围内的已确认事实，不是实现缺陷。本轮原本就是条件性近场机制验证。只是它的成功不能自动拼成完整移动能力。
 
-来源：[近场入口](../../../app/ppo_holding_goal.py)、[训练初始化](../../../app/ppo_goal.py)、六个 `learning/<group>_<seed>/summary.json`。
+来源：[近场入口](../../../app/goal/training/ppo_holding_goal.py)、[训练初始化](../../../app/goal/training/ppo_goal.py)、六个 `learning/<group>_<seed>/summary.json`。
 
 ### 2.2 训练与回归之间隔着一段未覆盖的状态分布
 
@@ -60,7 +60,7 @@
 
 **判断：**当前最直接的瓶颈是训练没有连接远场与近场。尚不需要用网络容量不足、连接组不适合或 GPU 不够来解释。
 
-来源：`learning/reset.npz`、`transfer/reset.npz`、六个 run 的 `rollout_{1,2,256}.npz`；观测字段见 [goal_task.py](../../../app/goal_task.py)。
+来源：`learning/reset.npz`、`transfer/reset.npz`、六个 run 的 `rollout_{1,2,256}.npz`；观测字段见 [goal_task.py](../../../app/goal/goal_task.py)。
 
 ### 2.3 当前成功门能检验保持，却难以检验新增能力
 
@@ -94,7 +94,7 @@
 
 **不能推出：**“塑形完全没有梯度”“所有塑形均无用”“以后必须取消所有塑形”。能推出的只是：本轮这项额外机制不是达到该确定性保持门的必要条件。
 
-来源：[dwell_potential_reward](../../../app/braking_task.py)、处理臂 `rollout_1.npz`、`rollout_2.npz`。上述恒等式适用于完成且终点清算的回合，不把半个 rollout 的和当作完整回合。
+来源：[dwell_potential_reward](../../../app/goal/braking_task.py)、处理臂 `rollout_1.npz`、`rollout_2.npz`。上述恒等式适用于完成且终点清算的回合，不把半个 rollout 的和当作完整回合。
 
 ### 2.5 学习确实改善了带噪训练表现，不能说完全没有进展
 
@@ -119,7 +119,7 @@ D 中，改用有限终点计算后的最大优势差为 0.047～1.618，使用�
 
 本轮没有从原接近 actor 出发，在两米任务上单独比较旧自举与有限终止的训练效果。L 同时改变初态、初始化、探索幅度和目标范围。因此不能写成“有限终点修正已经被证明没有作用”，也不能把它继续当成已确认根因。
 
-来源：`diagnostic/summary.json → endpoint_reports`、`diagnostic/verification.json`、[有限任务实现](../../../app/braking_task.py)。
+来源：`diagnostic/summary.json → endpoint_reports`、`diagnostic/verification.json`、[有限任务实现](../../../app/goal/braking_task.py)。
 
 ## 3. 我建议如何调整下一轮目标
 

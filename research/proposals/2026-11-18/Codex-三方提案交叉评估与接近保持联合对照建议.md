@@ -141,7 +141,7 @@ C0 的作用是减少错误能力声明，不要求某个任意的“0.5 米、0
 
 [PPO 官方教学文档](https://spinningup.openai.com/en/latest/algorithms/ppo.html) 将其列为 on-policy 方法。复制旧 actor 作初始化后，仍须在新环境重新采样。本方案不用旧轨迹当新 PPO rollout，也不将原策略产生的物理状态当作动作教师。
 
-当前 [ppo_goal.py](../../../app/ppo_goal.py) 拒绝 local+resume，[load_goal_checkpoint](../../../app/goal_checkpoint.py) 的恢复入口只接全局任务 schema。定稿后需增加显式 actor 初始化与固定状态池合同；不能伪造旧 reset 哈希，或把“读入 actor”记为“完整 Adam 恢复”。保留旧 v1、旧近场及生产路径，不为本轮建立通用课程框架。
+当前 [ppo_goal.py](../../../app/goal/training/ppo_goal.py) 拒绝 local+resume，[load_goal_checkpoint](../../../app/goal/goal_checkpoint.py) 的恢复入口只接全局任务 schema。定稿后需增加显式 actor 初始化与固定状态池合同；不能伪造旧 reset 哈希，或把“读入 actor”记为“完整 Adam 恢复”。保留旧 v1、旧近场及生产路径，不为本轮建立通用课程框架。
 
 ## 5. 复核范围与决策状态
 

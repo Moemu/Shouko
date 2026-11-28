@@ -8,4 +8,4 @@
 - [TRAINING.md](TRAINING.md) — 训练过程复现：当前主线与 G1 时代各世系的命令。
 - [REPOSITORY.md](REPOSITORY.md) — 按功能查找源码、测试与基准命令。
 
-`LOCAL.md` 与 `CLOUD.md` 被代码引用（`start.ps1` 错误提示、`app/cloud_server.py`、`cloud.ps1` 打包上云），移动前必须同步改引用。
+`LOCAL.md` 与 `CLOUD.md` 被代码引用（`start.ps1` 错误提示、`app/legacy/cloud_server.py`、`cloud.ps1` 打包上云），移动前必须同步改引用。

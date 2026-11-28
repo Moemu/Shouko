@@ -4,11 +4,15 @@
 
 ## 目录与固定路径
 
-- `app/` — Python 服务端、仿真、训练与评估。`studio_server.py` 是主线入口（FastAPI，`start.ps1` 启动于 8740）。`server.py`（8192 神经元子图）与 `cloud_server.py` 仅维护历史用途。`app/*.py` 路径用于复现命令与证据清单。
+- `app/` — Python 工作室、仿真、训练与评估。
+  - `studio_server.py` 与 `launch_cloud.py` 是本机、云端共用的工作室入口。
+  - `connectome/`、`physics/` 与 `training/` 提供共享实现。`locomotion/` 与 `goal/` 分别负责步行和目标任务。
+  - `preview/` 提供浏览器预览导出与静态服务。`legacy/` 存放子图与早期云端入口。`tests/` 存放后端测试。
+  - `app/yumi_description/` 的路径和字节用于身体证据绑定。历史源码、命令和哈希按原提交复现。
 - `web/` — Vite 前端。`studio/` 是工作室界面，`preview/` 是浏览器仿真，`shared/` 和 `views/` 是共享代码与片段，`tests/` 是测试。`web/dist/` 是构建产物，不入库。
 - `benchmarks/` — CPU 计时、WebGPU 原型与 MuJoCo-WASM 对照。`mujoco/` 内的 npm 锁文件也供预览权重导出使用。
 - `docs/` — 面向使用者的复现与部署指南（LOCAL / CLOUD / PREVIEW / TRAINING）。
-- `research/` — 专门负责实验过程记录（`experiments/` 编年）与提案（`proposals/`），另含主报告、溯源、角色资料、外部参考与发行准备记录。**以下路径被代码/脚本引用，移动前必须同步改引用**：`research/REPORT.md`（`/api/report`）、`docs/LOCAL.md`、`docs/CLOUD.md`（`cloud.ps1` 打包上云、`start.ps1` 错误提示、`app/cloud_server.py`）、`research/provenance/provenance.json`（`setup.ps1` 哈希校验）。`docs/PREVIEW.md`（浏览器端预览的静态托管，仅文档引用）。
+- `research/` — 专门负责实验过程记录（`experiments/` 编年）与提案（`proposals/`），另含主报告、溯源、角色资料、外部参考与发行准备记录。**以下路径被代码/脚本引用，移动前必须同步改引用**：`research/REPORT.md`（`/api/report`）、`docs/LOCAL.md`、`docs/CLOUD.md`（`cloud.ps1` 打包上云、`start.ps1` 错误提示、`app/legacy/cloud_server.py`）、`research/provenance/provenance.json`（`setup.ps1` 哈希校验）。`docs/PREVIEW.md`（浏览器端预览的静态托管，仅文档引用）。
 - `runs/` — 训练产物与运行日志；`data/` — 连接组数据。二者大体积文件均不入库（见 .gitignore）。
 - `vendor/` — 上游依赖检出版（flycube、unitree_rl_gym），不改内部代码。
 
@@ -17,9 +21,9 @@
 ## 常用命令
 
 - 前端：`npm run build`（Vite）、`npm test`（五个 node 测试：i18n 键奇偶、脑活动、训练曲线、评估视图展开、预览权重包契约——末项在未导出包时自动跳过，其余无 DOM 依赖）。
-- 后端测试（可直接运行，无 pytest）：`.venv-gpu\Scripts\python.exe -m app.test_studio_server`、`-m app.test_training_control`。
-- 预览权重包：先运行 `npm ci --prefix benchmarks/mujoco`，再运行 `.venv-gpu\Scripts\python.exe -m app.export_preview_weights` → `artifacts/preview/`。证据与检查点不符时，导出会拒绝执行。部署见 `docs/PREVIEW.md`。
-- 本地看预览（免服务器、免 Caddy）：`.venv\Scripts\python.exe -m app.serve_preview` → http://127.0.0.1:8741/；它是 PREVIEW.md §4 服务器规格的可执行版本，回归在 `-m app.test_serve_preview`。
+- 后端测试（可直接运行，无 pytest）：`.venv-gpu\Scripts\python.exe -m app.tests.test_studio_server`、`-m app.tests.test_training_control`。
+- 预览权重包：先运行 `npm ci --prefix benchmarks/mujoco`，再运行 `.venv-gpu\Scripts\python.exe -m app.preview.export_preview_weights` → `artifacts/preview/`。证据与检查点不符时，导出会拒绝执行。部署见 `docs/PREVIEW.md`。
+- 本地看预览（免服务器、免 Caddy）：`.venv\Scripts\python.exe -m app.preview.serve_preview` → http://127.0.0.1:8741/；它是 PREVIEW.md §4 服务器规格的可执行版本，回归在 `-m app.tests.test_serve_preview`。
 - 本地启动：`.\start.ps1 [-Body g1|yumi] [-Device cuda|cpu] [-Port 8740]`；停止 `.\stop.ps1`。双环境：`.venv`（CPU）/`.venv-gpu`（CUDA）。
 - 云端：`.\cloud.ps1 Status|Preview|Train|Sync`，SSH 目标经 `-CloudHost/-CloudPort` 参数或 `runs/cloud/target.json`（git-ignored）传入。
 

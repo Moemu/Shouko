@@ -100,11 +100,11 @@
 ```bash
 cd /root/autodl-tmp/neuromechfly
 .venv/bin/python -m app.launch_cloud train --seconds 600
-.venv/bin/python -m app.evaluate_full
-.venv/bin/python -m app.check_full
+.venv/bin/python -m app.locomotion.evaluation.evaluate_full
+.venv/bin/python -m app.locomotion.evaluation.check_full
 ```
 
-等训练进程结束再运行验收。续训默认从已有权重开始，重新初始化 Adam 状态。验收脚本不会训练或选择检查点。`app.select_full` 是本次比较早期与转向候选的辅助脚本，使用训练验证种子。
+等训练进程结束再运行验收。续训默认从已有权重开始，重新初始化 Adam 状态。验收脚本不会训练或选择检查点。`app.locomotion.evaluation.select_full` 是本次比较早期与转向候选的辅助脚本，使用训练验证种子。
 
 Windows 端使用 `./cloud.ps1 Preview` 恢复隧道与预览，`./cloud.ps1 Status` 查看状态。SSH 目标用 `-CloudHost user@host -CloudPort 12345` 传入，或一次性写入 `runs/cloud/target.json`（git-ignored），格式 `{"host": "user@host", "port": "12345"}`。训练有时间上限；预览保持在线时实例继续计费。停止训练不会自动关闭整个云实例。
 

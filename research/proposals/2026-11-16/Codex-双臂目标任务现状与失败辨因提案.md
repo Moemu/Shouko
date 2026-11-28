@@ -24,7 +24,7 @@
 
 当前检查点格式还只接受 MLP：`goal_checkpoint.py` 的保存和读取均拒绝非空 `graph_sha256`。因此，“完整图能反向传播”与“连接组训练栈已完成”是两回事。
 
-来源：[身体验证](../../experiments/FREE_MOVEMENT_LOCAL_20261011.md)、[PPO 闭环](../../experiments/GOAL_PPO_LOCAL_20261011.md)、[稳定性编年](../../experiments/SENSORY_STABILITY_20260930.md)、`runs/sensory_stability_20260930/final.json`、`runs/free_movement_local_20261011/gpu.json`、[检查点契约](../../../app/goal_checkpoint.py)。旧版复验失败、共享补充池和残余漂移的说明继续有效。
+来源：[身体验证](../../experiments/FREE_MOVEMENT_LOCAL_20261011.md)、[PPO 闭环](../../experiments/GOAL_PPO_LOCAL_20261011.md)、[稳定性编年](../../experiments/SENSORY_STABILITY_20260930.md)、`runs/sensory_stability_20260930/final.json`、`runs/free_movement_local_20261011/gpu.json`、[检查点契约](../../../app/goal/goal_checkpoint.py)。旧版复验失败、共享补充池和残余漂移的说明继续有效。
 
 ## 2. 两轮负结果的证据边界
 
@@ -67,7 +67,7 @@
 
 另一个已修正的问题是角速度坐标约定。该修正在正式筛查前完成，不能继续把旧错误当作当前失败的已知根因。
 
-来源：[控制探针](../../../app/diagnose_goal.py)、`probes/summary.json`、`screen/verification.json`、`screen/backend_verification.json` 及上述两份实验编年。
+来源：[控制探针](../../../app/goal/diagnostics/diagnose_goal.py)、`probes/summary.json`、`screen/verification.json`、`screen/backend_verification.json` 及上述两份实验编年。
 
 ## 4. 可能的失败机制
 
@@ -105,7 +105,7 @@
 
 另有确定的控制范围边界：肘的 XML 上限为 2.6 rad，但零位为 0，动作截断使目标最多到 2 rad。肩 pitch 的目标也只能到 ±2 rad。它们不自动构成缺陷；只有证明任务所需动作落在不可命令区间，才能提出接口修改。
 
-来源：[身体控制](../../../app/free_body.py)、[GPU 控制](../../../app/gpu_goal.py)、[MLP 输出](../../../app/mlp_policy.py)、各 `eval_*/trajectories.npz` 的 `qpos` 与 `action` 字段。
+来源：[身体控制](../../../app/goal/free_body.py)、[GPU 控制](../../../app/goal/gpu_goal.py)、[MLP 输出](../../../app/training/mlp_policy.py)、各 `eval_*/trajectories.npz` 的 `qpos` 与 `action` 字段。
 
 ### 4.3 信用分配时长可能不适合“准备动作后再推进”
 
@@ -122,7 +122,7 @@
 
 此外，未折扣的距离差会望远镜相消；折扣后的距离差会偏重较早进展。奖励记账正确，不等于训练目标与最终到达标准完全一致。不能把未来的奖励整形修改称为纯数值修复。
 
-来源：[PPOSettings 与训练循环](../../../app/ppo_goal.py)、[GAE 实现](../../../app/value_diagnostics.py)。GAE 的偏差与方差关系见[原论文](https://arxiv.org/abs/1506.02438)。上述时间常数由本项目参数计算，不是论文给出的本任务结论。
+来源：[PPOSettings 与训练循环](../../../app/goal/training/ppo_goal.py)、[GAE 实现](../../../app/training/value_diagnostics.py)。GAE 的偏差与方差关系见[原论文](https://arxiv.org/abs/1506.02438)。上述时间常数由本项目参数计算，不是论文给出的本任务结论。
 
 ### 4.4 观测尺度和裁剪仍是未充分检验的分支
 
@@ -132,7 +132,7 @@
 
 **判断：**这是明确的实现设计和待测风险，尚不是已确认缺陷。应先统计逐字段分位数、裁剪率和价值误差，再决定是否做尺度对照。不要把既有 `value_diagnostics.diagnose()` 直接当成新任务工具：它当前只接受旧 47/50 维观测、12 维动作。
 
-来源：[MLPPolicy](../../../app/mlp_policy.py)、[Value](../../../app/ppo_yumi.py)、[训练循环](../../../app/ppo_goal.py)、[价值诊断形状约束](../../../app/value_diagnostics.py)及九份 `last.pt`。
+来源：[MLPPolicy](../../../app/training/mlp_policy.py)、[Value](../../../app/locomotion/training/ppo_yumi.py)、[训练循环](../../../app/goal/training/ppo_goal.py)、[价值诊断形状约束](../../../app/training/value_diagnostics.py)及九份 `last.pt`。
 
 ### 4.5 样本不足仍可能成立，但不是已知答案
 

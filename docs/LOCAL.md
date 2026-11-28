@@ -39,6 +39,12 @@ Yumi 页面开启后，读取真实仿真时间与墙钟时间：19.70 秒墙钟
 
 本轮验收经历两种干扰，因此不把全部回合墙钟耗时当成稳定性能基准：中途电池模式将 GPU 限到 10 W、210 MHz；接电后恢复约 2445 MHz。另一个早期 8740 子图预览占用了约 26 个逻辑核，已停止。1.00× 测量是在接电、停止旧预览后完成。之后交互检查中也观察到约 0.7–1.0× 的瞬时倍率；其它应用负载较高时仍会降速，不能把短测理解成始终稳定的 50 Hz。
 
+## 在当前检出中使用公开权重
+
+1. 在单独的 v0.2.0 检出中安装公开权重与图数据。发行安装器会校验该版本的源码。见[安装指南](../research/releases/v0.2.0/STUDIO.md)。
+2. 从已安装的 v0.2.0 检出复制 `data/full_graph.npz`、`data/full_graph.json`、`runs/yumi/best.pt` 和 `runs/yumi/release_evaluation.json` 到当前检出的同名路径。已有文件时，先核对哈希并保留原文件。
+3. 在当前检出按[环境与复现](#环境与复现)安装 GPU 依赖。运行 `npm ci` 和 `npm run build`，再启动工作室。
+
 ## 打开本地预览
 
 ```powershell
@@ -57,8 +63,8 @@ GPU 环境隔离在 `.venv-gpu`，没有替换早期 `.venv`。使用官方 PyTo
 ```powershell
 uv venv .venv-gpu --python .venv\Scripts\python.exe
 uv pip install --python .venv-gpu\Scripts\python.exe -r requirements.local-gpu.lock.txt --extra-index-url https://download.pytorch.org/whl/cu130
-.venv-gpu\Scripts\python.exe -m app.check_local
-.venv-gpu\Scripts\python.exe -m app.evaluate_full --device cuda --output runs/local/heldout.json
+.venv-gpu\Scripts\python.exe -m app.locomotion.evaluation.check_local
+.venv-gpu\Scripts\python.exe -m app.locomotion.evaluation.evaluate_full --device cuda --output runs/local/heldout.json
 ```
 
 当前检查点 SHA-256：`ffcf9a9799ae54332cb5c07ec56d79145ba7e1b557100c78ef082e878713271b`（2026-09-17 云端续训 4800 次更新；2026-09-18 本机独立留出验收 6/9，记录于 `runs/cloud/evaluations/`，横向漂移为高速档未达标项）。旧检查点 `f1d5147c…`（2026-09-15 验收 9/9）已被覆盖、无本地备份，仅验收记录留存。图 SHA-256：`72a6a9ade0117063d3b2515b12ceec3633d9f429ae43f0f8b73b2066a9e51b89`。

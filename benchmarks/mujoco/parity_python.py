@@ -1,5 +1,5 @@
 """Python-side reference for the MuJoCo-WASM spike: 1000 control steps of the
-Yumi preview path (app/sim.py Body, load_motor_policy=False) with a fixed
+Yumi preview path (app/physics/sim.py Body, load_motor_policy=False) with a fixed
 action schedule and fixed initial qvel, recorded to parity_python.json.
 
 qvel override replaces Body.reset's numpy RNG draw so the browser side can
@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 import mujoco
 import numpy as np
 
-from app.sim import Body
+from app.physics.sim import Body
 
 STEPS = 1000
 SAMPLE_EVERY = 20

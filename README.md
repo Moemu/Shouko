@@ -169,7 +169,7 @@ Each command verifies the packaged files and runs four native CSR trials. Output
 
 ### Run the default studio (v0.2.0)
 
-For a clean checkout, use the [v0.2.0 studio installation guide](research/releases/v0.2.0/STUDIO.md). It downloads the public weights and graph, verifies checksums and installs the default model. Existing prepared environments can use:
+The [v0.2.0 studio installation guide](research/releases/v0.2.0/STUDIO.md) verifies and installs the public assets in the v0.2.0 checkout. To prepare this checkout, follow the [asset transfer steps](docs/LOCAL.md#在当前检出中使用公开权重). With the environment ready, run:
 
 ```powershell
 cd D:\Project\Neuromechfly
@@ -200,7 +200,7 @@ Vendor repositories and large data stay out of normal Git history.
 Follow [STUDIO.md](research/releases/v0.2.0/STUDIO.md) for the browser or [REPRODUCE.md](research/releases/v0.2.0/REPRODUCE.md) for headless verification. Local acceptance command:
 
 ```powershell
-.venv-gpu\Scripts\python.exe -m app.evaluate_locomotion --checkpoints runs/yumi/best.pt --seed-base 140001 --output runs/local/v020_normal.json
+.venv-gpu\Scripts\python.exe -m app.locomotion.evaluation.evaluate_locomotion --checkpoints runs/yumi/best.pt --seed-base 140001 --output runs/local/v020_normal.json
 ```
 
 The acceptance script neither trains nor selects checkpoints. Measured Yumi skeleton dimensions, physics body construction and the screen-consistency check are in the [Yumi body adaptation record](research/avatar/YUMI_BODY.md); training and tuning notes live in `research/experiments/`.
@@ -211,9 +211,9 @@ The acceptance script neither trains nor selects checkpoints. Measured Yumi skel
 |---|---|---|---|
 | Local studio (mainline) | `.\start.ps1 [-Body g1\|yumi]` | 8740 | Full connectome + MuJoCo locally; body switchable in the page |
 | Cloud full graph | `.\cloud.ps1 Preview` | 8742 | AutoDL instance over an SSH tunnel, bound to localhost |
-| Local static preview | see [PREVIEW.md](docs/PREVIEW.md) (export the preview package, then `python -m app.serve_preview`) | 8741 | Serves the released weight package without a server |
+| Local static preview | see [PREVIEW.md](docs/PREVIEW.md) (export the preview package, then `python -m app.preview.serve_preview`) | 8741 | Serves the released weight package without a server |
 
-The 8,192-neuron subgraph prototype (`app/server.py`) remains as legacy code without a start script.
+The 8,192-neuron subgraph prototype (`app/legacy/server.py`) remains as legacy code without a start script.
 
 On the cloud side, `./cloud.ps1 Status` reports state, `./cloud.ps1 Train -Seconds 1800` resumes training from a checkpoint, and `./cloud.ps1 Sync` syncs code and UI. The SSH target is machine-specific: pass `-CloudHost user@host -CloudPort 12345`, or write it once to `runs/cloud/target.json` (git-ignored). Training does not shut down the instance; the preview keeps running and keeps billing.
 
@@ -248,7 +248,7 @@ See the [repository map](docs/REPOSITORY.md) for Python modules and benchmark co
 ## About
 ### License
 
-The project's own code and documentation are released under the [MIT License](LICENSE). MIT is compatible with every bundled upstream license: the permissive ones (FlyCube, DOOMFLY, three-vrm, Three.js, Vite, FastAPI — MIT; Unitree RL Gym, NumPy, SciPy, Uvicorn — BSD-3-Clause; MuJoCo — Apache-2.0; PyTorch — BSD-style) only require retaining their notices, which stay in `vendor/` checkouts and installed packages; `app/sim.py` keeps its Unitree adaptation note in the file header.
+The project's own code and documentation are released under the [MIT License](LICENSE). MIT is compatible with every bundled upstream license: the permissive ones (FlyCube, DOOMFLY, three-vrm, Three.js, Vite, FastAPI — MIT; Unitree RL Gym, NumPy, SciPy, Uvicorn — BSD-3-Clause; MuJoCo — Apache-2.0; PyTorch — BSD-style) only require retaining their notices, which stay in `vendor/` checkouts and installed packages; `app/physics/sim.py` keeps its Unitree adaptation note in the file header.
 
 MIT covers this repository's code only and does not override the data and asset terms: the MaleCNS dataset stays CC BY 4.0 (attribution required), the pixiv VRM sample stays under VRM Public License 1.0, and the Yumi VRM is not redistributed at all under its author's terms. Third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md), with license copies under `research/provenance/licenses/`:
 

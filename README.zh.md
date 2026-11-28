@@ -169,7 +169,7 @@ v0.3.0 在读出之外开放一条感觉通路：世界系侧向速度 `vy` 对�
 
 ### 运行默认工作室（v0.2.0）
 
-全新检出请按 [v0.2.0 工作室安装说明](research/releases/v0.2.0/STUDIO.md)下载公开权重和图数据、校验哈希并安装默认模型。已有环境可直接运行：
+先在 v0.2.0 检出中[校验并安装公开工件](research/releases/v0.2.0/STUDIO.md)。如需在当前检出运行，按[公开权重迁移步骤](docs/LOCAL.md#在当前检出中使用公开权重)准备环境。环境就绪后运行：
 
 ```powershell
 cd D:\Project\Neuromechfly
@@ -200,7 +200,7 @@ cd D:\Project\Neuromechfly
 浏览器安装见 [STUDIO.md](research/releases/v0.2.0/STUDIO.md)，无界面校验见 [REPRODUCE.md](research/releases/v0.2.0/REPRODUCE.md)。本地验收命令：
 
 ```powershell
-.venv-gpu\Scripts\python.exe -m app.evaluate_locomotion --checkpoints runs/yumi/best.pt --seed-base 140001 --output runs/local/v020_normal.json
+.venv-gpu\Scripts\python.exe -m app.locomotion.evaluation.evaluate_locomotion --checkpoints runs/yumi/best.pt --seed-base 140001 --output runs/local/v020_normal.json
 ```
 
 验收脚本不训练、不选择检查点。Yumi 的骨架实测尺寸、物理身体建模与画面一致性校验见 [Yumi 身体适配记录](research/avatar/YUMI_BODY.md)，训练调参记录在 `research/experiments/`。
@@ -211,9 +211,9 @@ cd D:\Project\Neuromechfly
 |---|---|---|---|
 | 本机实验室（主线） | `.\start.ps1 [-Body g1\|yumi]` | 8740 | 本机跑完整连接组 + MuJoCo，身体在页面内切换 |
 | 云端全图 | `.\cloud.ps1 Preview` | 8742 | AutoDL 实例，经 SSH 隧道访问，只监听本机地址 |
-| 本地静态预览 | 见 [PREVIEW.md](docs/PREVIEW.md)（导出预览权重包后 `python -m app.serve_preview`） | 8741 | 免服务器预览发行权重包 |
+| 本地静态预览 | 见 [PREVIEW.md](docs/PREVIEW.md)（导出预览权重包后 `python -m app.preview.serve_preview`） | 8741 | 免服务器预览发行权重包 |
 
-8,192 神经元子图原型（`app/server.py`）保留为旧版（legacy）代码，不再有启动脚本。
+8,192 神经元子图原型（`app/legacy/server.py`）保留为旧版（legacy）代码，不再有启动脚本。
 
 云端另有 `.\cloud.ps1 Status` 查状态、`.\cloud.ps1 Train -Seconds 1800` 从检查点续训、`.\cloud.ps1 Sync` 同步代码和 UI。SSH 目标因机器而异：用 `-CloudHost user@host -CloudPort 12345` 传入，或一次性写入 `runs/cloud/target.json`（已加入 .gitignore）。训练结束不会自动关闭实例，预览服务继续跑、继续计费。
 
@@ -248,7 +248,7 @@ Python 模块和基准命令见[仓库索引](docs/REPOSITORY.md)。
 ## 关于
 ### 许可证
 
-本项目自有代码与文档以 [MIT License](LICENSE) 发布。MIT 与所有捆绑的上游许可证兼容：宽松类许可证（FlyCube、DOOMFLY、three-vrm、Three.js、Vite、FastAPI 为 MIT；Unitree RL Gym、NumPy、SciPy、Uvicorn 为 BSD-3-Clause；MuJoCo 为 Apache-2.0；PyTorch 为 BSD 风格）只要求保留其声明，声明随 `vendor/` 检出与安装包保留；`app/sim.py` 文件头保留 Unitree 适配说明。
+本项目自有代码与文档以 [MIT License](LICENSE) 发布。MIT 与所有捆绑的上游许可证兼容：宽松类许可证（FlyCube、DOOMFLY、three-vrm、Three.js、Vite、FastAPI 为 MIT；Unitree RL Gym、NumPy、SciPy、Uvicorn 为 BSD-3-Clause；MuJoCo 为 Apache-2.0；PyTorch 为 BSD 风格）只要求保留其声明，声明随 `vendor/` 检出与安装包保留；`app/physics/sim.py` 文件头保留 Unitree 适配说明。
 
 MIT 仅覆盖本仓库代码，不覆盖数据与资产的条款：MaleCNS 数据集仍为 CC BY 4.0（需署名），pixiv VRM 示例仍受 VRM Public License 1.0 约束，Yumi VRM 按作者条款完全不再分发。第三方组件见[归属说明](THIRD_PARTY.md)，许可副本在 `research/provenance/licenses/`：
 

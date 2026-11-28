@@ -6,13 +6,13 @@ to the server's ownership model.
 """
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
 
 import psutil
 
-ROOT = Path(__file__).resolve().parents[1]
+from app.paths import ROOT
+
 PORT = 8742
 
 

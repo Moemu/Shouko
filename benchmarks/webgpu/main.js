@@ -1,5 +1,5 @@
 // Scratch benchmark: CSR SpMV + 4-step connectome recurrence in WebGPU,
-// validated against fixtures exported from app.full_brain (export_reference.py).
+// validated against fixtures exported from app.connectome.full_brain (export_reference.py).
 const WG = 64;
 const STRIDE = 65535;
 

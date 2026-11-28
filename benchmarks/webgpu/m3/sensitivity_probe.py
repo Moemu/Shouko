@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import torch
 
-from app.sim import Body
-from app.full_brain import ConnectomePolicy, checkpoint_configuration
+from app.physics.sim import Body
+from app.connectome.full_brain import ConnectomePolicy, checkpoint_configuration
 
 STEPS = 200
 SPEED = 0.5

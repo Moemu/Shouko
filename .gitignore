@@ -25,7 +25,7 @@ runs/cloud/target.json
 # Optional third-party reference cache; never publish downloaded source copies.
 /.cache/references/
 
-# 浏览器预览权重包：由 app/export_preview_weights.py 生成（AGENTS.md 常用命令与
+# 浏览器预览权重包：由 app/preview/export_preview_weights.py 生成（AGENTS.md 常用命令与
 # PREVIEW.md §1 都要求社区用户跑这一步），体积大，发布走 Release（红线 2/8）
 artifacts/
 

@@ -3,7 +3,7 @@
 连接组推理（WebGPU）与物理（MuJoCo-WASM）全部在访客浏览器内运行。**服务器不参与计算**，只负责发送字节，因此可以是一台无 GPU 的普通主机。
 
 页面：`web/preview.html` → 构建为 `dist/preview.html`。
-权重包：`app/export_preview_weights.py` 生成，默认 `artifacts/preview/`（已 ignore，不入库）。
+权重包：`app/preview/export_preview_weights.py` 生成，默认 `artifacts/preview/`（已 ignore，不入库）。
 
 本文分三层，请按用途取用：
 
@@ -13,21 +13,21 @@
 | **规格**：服务器必须满足什么 | 规范 | §4 |
 | **参考实现**：本机实际怎么接的 | **仅举例**，站点特定 | 附录 |
 
-社区复现只需要前两层：`app/serve_preview.py` 是 §4 的可执行版本，无需 Caddy、Docker 或任何 web 服务器就能把预览跑起来。**未实测的项已逐条标注**；平台侧限制来自官方文档的核对，不是本项目的实测。
+社区复现只需要前两层：`app/preview/serve_preview.py` 是 §4 的可执行版本，无需 Caddy、Docker 或任何 web 服务器就能把预览跑起来。**未实测的项已逐条标注**；平台侧限制来自官方文档的核对，不是本项目的实测。
 
 ## 1. 生成页面与权重包
 
 ```bash
 npm run build                                              # → web/dist/
 npm ci --prefix benchmarks/mujoco                          # 安装锁定版本的 MuJoCo-WASM
-.venv-gpu/Scripts/python.exe -m app.export_preview_weights  # → artifacts/preview/
+.venv-gpu/Scripts/python.exe -m app.preview.export_preview_weights  # → artifacts/preview/
 ```
 
 导出脚本会在打包前用**服务端自己的** `matches_checkpoint()` 校验留出证据，证据与检查点不符即拒绝导出。本地先自检：
 
 ```bash
 npm test                                        # 包契约、证据绑定、页面资源可解析
-.venv/Scripts/python.exe -m app.test_serve_preview   # §4 规格的逐条回归
+.venv/Scripts/python.exe -m app.tests.test_serve_preview   # §4 规格的逐条回归
 ```
 
 ## 2. 首屏字节（实测）
@@ -81,13 +81,13 @@ npm test                                        # 包契约、证据绑定、页
 8. **缓存分流：** 内容寻址的文件给长缓存（`public, max-age=31536000, immutable`）；`meta.json` 与 HTML 不缓存，这样换包与重新部署立即生效。`yumi.vrm` 没有内容寻址，只能给较短的 TTL。
 9. **传输压缩**（见 §5）。这一步是纯优化，且无损。
 
-`app/serve_preview.py` 就是这份清单的可执行版本，同时用于本地免服务器预览：
+`app/preview/serve_preview.py` 就是这份清单的可执行版本，同时用于本地免服务器预览：
 
 ```bash
-.venv/Scripts/python.exe -m app.serve_preview        # http://127.0.0.1:8741/
+.venv/Scripts/python.exe -m app.preview.serve_preview        # http://127.0.0.1:8741/
 ```
 
-它只用标准库，不需要项目的 Python 环境。它的回归测试 `app/test_serve_preview.py` 逐条覆盖上面的必需项与建议项，包括「服务出的字节与清单一致」与 Range 切片。
+它只用标准库，不需要项目的 Python 环境。它的回归测试 `app/tests/test_serve_preview.py` 逐条覆盖上面的必需项与建议项，包括「服务出的字节与清单一致」与 Range 切片。
 
 ## 5. 传输压缩（**实测可行，但当前未启用**）
 
@@ -139,7 +139,7 @@ for f in pre.*.bin; do zstd -19 -q -k -f "$f"; done    # 约 40 s
 for f in pre.*.bin; do gzip -9 -k -f "$f"; done        # gzip 回退，约 9 s
 ```
 
-**这两个命令必须在每次导出之后重跑**：`app/export_preview_weights.py` 的 `clear_previous()` 会把 `*.bin.zst` / `*.bin.gz` 一并清掉（派生物，换检查点后必须重建），顺序是「导出 → 预压缩 → 推送」。想自动化可把 `--precompress` 做进导出脚本（每次导出多约 50 秒）。
+**这两个命令必须在每次导出之后重跑**：`app/preview/export_preview_weights.py` 的 `clear_previous()` 会把 `*.bin.zst` / `*.bin.gz` 一并清掉（派生物，换检查点后必须重建），顺序是「导出 → 预压缩 → 推送」。想自动化可把 `--precompress` 做进导出脚本（每次导出多约 50 秒）。
 
 两点取舍：浏览器对 zstd 的支持不齐，只放 zstd 时老浏览器拿到的是**未压缩原文件**（不是失败）；`pre` 值得两种都放，`values` 不值得（gzip 80.0 与 zstd 78.3 几乎一样）。
 
@@ -272,7 +272,7 @@ PY
 
 注意这会下载**整个包**（约 210 MiB）。只想快速抽查时，把 `meta['files'].items()` 换成 `[('ptr', meta['files']['ptr'])]` 之类的子集即可。
 
-这段经过 HTTP 取回并校验，能同时排除压缩、缓存、MIME 与中间层改写内容的问题。本地那一份由 `app/test_serve_preview.py::test_served_bytes_match_the_manifest` 覆盖。
+这段经过 HTTP 取回并校验，能同时排除压缩、缓存、MIME 与中间层改写内容的问题。本地那一份由 `app/tests/test_serve_preview.py::test_served_bytes_match_the_manifest` 覆盖。
 
 ## 9. 已知边界
 
@@ -289,7 +289,7 @@ PY
 ## 10. 已经核对到什么程度
 
 - **已实测**：包内容与基准夹具逐字节一致；展开保真（与提交版 `index.html` 逐字节相同）；静态页不含任何服务器专属标记；包内每个文件的 sha256；证据与检查点绑定；页面资源全部可解析；评估页折叠联动。这些都在 `npm test` 里。
-- **已实测（§4 规格）**：`app/test_serve_preview.py` 九项回归覆盖 Root 映射、MIME（含 `.wasm` 与 `.md` 的 charset）、缓存分流、Range 切片（206 与 416）、目录列表拒绝、路径穿越拒绝，以及**经 HTTP 取回后 sha256 与清单相符**。变异检查确认这些断言能失败（去掉 Range 支持即报 `200 != 206`）。
+- **已实测（§4 规格）**：`app/tests/test_serve_preview.py` 九项回归覆盖 Root 映射、MIME（含 `.wasm` 与 `.md` 的 charset）、缓存分流、Range 切片（206 与 416）、目录列表拒绝、路径穿越拒绝，以及**经 HTTP 取回后 sha256 与清单相符**。变异检查确认这些断言能失败（去掉 Range 支持即报 `200 != 206`）。
 - **已核对**：按 §3 布局用参考静态服务器能完整拉起页面、通过校验、展开评估页看到 63 行。
 - **已在真实主机上核对（2026-09-25，Caddy 2.10.2 / Docker）**：
   - `caddy validate` 通过，且配置已加载进**运行中**的 edge —— 用 admin API 查运行配置确认，而不是看 reload 的返回码（见附录：返回 0 也可能加载的是旧内容）。

@@ -84,7 +84,7 @@
 
 **推断：**持续控制可能帮助找到一次姿态转换，却未学到解除接触、反向收回和再次发力。相比继续提高 rho，先核对这些固定动作对应的关节、接触和力矩更有价值。
 
-来源：[条件分布](../../../app/local_goal.py)、[动作执行](../../../app/free_body.py)、三个 `eval_persistent_cost_*_native/trace.npz` 的 `mean`、`raw_action`、`executed_action`。
+来源：[条件分布](../../../app/goal/local_goal.py)、[动作执行](../../../app/goal/free_body.py)、三个 `eval_persistent_cost_*_native/trace.npz` 的 `mean`、`raw_action`、`executed_action`。
 
 ### 3.3 需要澄清 5 秒终点的任务语义
 
@@ -108,7 +108,7 @@
 
 建议下一轮优先保存含第 250 步的完整窗口，记录终点 value、未自举奖励、自举增量和重置边界，再分别复算两种语义下的优势。先报告差异，不直接修改旧记录或重跑整套实验。
 
-来源：[局部超时](../../../app/local_goal.py)、[PPO 采样及保存窗口](../../../app/ppo_goal.py)、[超时自举](../../../app/recovery_curriculum.py)、[已有边界测试](../../../app/test_local_goal.py)及 21 份 `*/rollout_*.npz`。
+来源：[局部超时](../../../app/goal/local_goal.py)、[PPO 采样及保存窗口](../../../app/goal/training/ppo_goal.py)、[超时自举](../../../app/training/recovery_curriculum.py)、[已有边界测试](../../../app/tests/goal/test_local_goal.py)及 21 份 `*/rollout_*.npz`。
 
 ### 3.4 到达奖励未出现，现有密集进展仍偏重较早收益
 

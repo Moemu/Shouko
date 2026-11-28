@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 import sys
 sys.path.insert(0, str(ROOT))
 
-from app.full_brain import ConnectomePolicy
+from app.connectome.full_brain import ConnectomePolicy
 
 OUT = Path(__file__).resolve().parent / 'fixtures'
 OUT.mkdir(exist_ok=True)

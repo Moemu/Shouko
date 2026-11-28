@@ -55,13 +55,13 @@ v0.3.0 已有可保留的下肢基线。当前最缺的是可验证的上肢物�
 
 | 位置 | 当前限制 | 接入前必须完成的工作 |
 |---|---|---|
-| [sim.py](../../../app/sim.py) | 只接受 47/50 维观测；动作校验为 12；用 `qpos[7:]`、`qvel[6:]` 拼关节状态 | 明确关节名称、顺序与地址，按语义组装状态；拒绝不匹配的模型 |
-| [gpu_body.py](../../../app/gpu_body.py) | 动作、随机化和 PD kernel 启动维度固定为 12 | 新旧身体使用同一份关节契约；重查接触容量、重置与 CUDA graph |
-| [full_brain.py](../../../app/full_brain.py) | 网络构造可接动作维度，检查点读取仍限制 47/50 维 | 同步版本化观测布局、动作布局和检查点校验，不能只改矩阵尺寸 |
-| [train_sensory_readout.py](../../../app/train_sensory_readout.py) | 感觉训练包装器要求 50 维，针对 vy 列 | 明确新的可训练列和行，审计梯度、输入响应与冻结边界 |
-| [evaluate_direction.py](../../../app/evaluate_direction.py)、[ppo_yumi.py](../../../app/ppo_yumi.py) | 现有任务围绕下肢和 12 维动作设计 | 保持腿部指标语义；增加上肢量程、能量、碰撞与恢复指标 |
+| [sim.py](../../../app/physics/sim.py) | 只接受 47/50 维观测；动作校验为 12；用 `qpos[7:]`、`qvel[6:]` 拼关节状态 | 明确关节名称、顺序与地址，按语义组装状态；拒绝不匹配的模型 |
+| [gpu_body.py](../../../app/physics/gpu_body.py) | 动作、随机化和 PD kernel 启动维度固定为 12 | 新旧身体使用同一份关节契约；重查接触容量、重置与 CUDA graph |
+| [full_brain.py](../../../app/connectome/full_brain.py) | 网络构造可接动作维度，检查点读取仍限制 47/50 维 | 同步版本化观测布局、动作布局和检查点校验，不能只改矩阵尺寸 |
+| [train_sensory_readout.py](../../../app/locomotion/training/train_sensory_readout.py) | 感觉训练包装器要求 50 维，针对 vy 列 | 明确新的可训练列和行，审计梯度、输入响应与冻结边界 |
+| [evaluate_direction.py](../../../app/locomotion/evaluation/evaluate_direction.py)、[ppo_yumi.py](../../../app/locomotion/training/ppo_yumi.py) | 现有任务围绕下肢和 12 维动作设计 | 保持腿部指标语义；增加上肢量程、能量、碰撞与恢复指标 |
 | [body-wasm.js](../../../web/preview/body-wasm.js)、前端骨骼映射 | 动作数组和循环为 12，摆臂是显示效果 | 新身体按实际肩肘状态渲染，停用对应装饰摆臂；旧身体仍保留原显示 |
-| [export_preview_weights.py](../../../app/export_preview_weights.py)、[release_evidence.py](../../../app/release_evidence.py) | 发布证据与现有检查点、物理接口及 XML 绑定 | 新身体必须产生新证据，禁止把 v0.3.0 的 72/72 贴到新身体上 |
+| [export_preview_weights.py](../../../app/preview/export_preview_weights.py)、[release_evidence.py](../../../app/locomotion/evaluation/release_evidence.py) | 发布证据与现有检查点、物理接口及 XML 绑定 | 新身体必须产生新证据，禁止把 v0.3.0 的 72/72 贴到新身体上 |
 
 不建议把 XML 遍历顺序当作关节协议。新增双臂可能改变后续 qpos/qvel 地址，即使总长度对了，左右腿也可能错位。应在加载时核对关节名、轴、状态地址、执行器地址、home、PD 参数及动作尺度。
 

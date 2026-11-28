@@ -6,8 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from app.sim import Body
-from app.full_brain import checkpoint_configuration
+from app.physics.sim import Body
+from app.connectome.full_brain import checkpoint_configuration
 
 configuration = checkpoint_configuration(ROOT / 'runs/yumi/best.pt')
 body = Body(load_motor_policy=False, robot='yumi',
