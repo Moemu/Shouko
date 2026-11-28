@@ -24,6 +24,7 @@ from .value_diagnostics import gae_targets
 from .local_goal import LocalGoalSetup, LocalGoalEnv, action_distribution
 from .braking_task import HoldingGoalSetup, HoldingGoalEnv, dwell_potential_reward
 from .coverage_goal import CoverageGoalSetup, CoverageGoalEnv, CATEGORIES, CATEGORY_FIELDS
+from .goal_actor_kl import guarded_actor_step
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,8 @@ class PPOSettings:
 
 def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: float,
           resume: Path | None = None, *, work_cost: float = GoalTask.work_cost,
-          local: LocalGoalSetup | HoldingGoalSetup | CoverageGoalSetup | None = None) -> dict:
+          local: LocalGoalSetup | HoldingGoalSetup | CoverageGoalSetup | None = None,
+          actor_kl_limit: float | None = None) -> dict:
     if min(settings.worlds, settings.steps, settings.epochs, settings.minibatch, iterations) < 1:
         raise ValueError('PPO dimensions and iteration budget must be positive')
     if settings.worlds * settings.steps < 2 or not math.isfinite(max_seconds) or max_seconds <= 0:
@@ -57,10 +59,14 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
     local_context = local.context() if local is not None else None
     holding = isinstance(local, HoldingGoalSetup)
     coverage = isinstance(local, CoverageGoalSetup)
+    if actor_kl_limit is not None and (not coverage or not math.isfinite(actor_kl_limit) or actor_kl_limit <= 0.):
+        raise ValueError('A positive post-update actor KL limit requires a coverage task')
     if coverage and (work_cost != 0. or settings.initial_std != .15):
         raise ValueError('Coverage comparison requires zero training cost and initial std 0.15')
     potential_scale = local.potential_scale if holding else 0.
     checkpoint_settings = asdict(settings)
+    if actor_kl_limit is not None:
+        checkpoint_settings['actor_post_update_kl_limit'] = actor_kl_limit
     if work_cost != GoalTask.work_cost:
         checkpoint_settings['training_work_cost'] = work_cost
     output.mkdir(parents=True, exist_ok=False)
@@ -247,26 +253,54 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
             rollout_seconds = time.perf_counter() - rollout_started
             update_started = time.perf_counter()
             update_count = 0
+            value_update_count = 0
             pi_loss_sum = value_loss_sum = kl_sum = 0.
             stop_early = False
+            accepted_kl = rejected_kl = None
+            if actor_kl_limit is not None:
+                with torch.no_grad():
+                    reference = action_distribution(policy(obs_batch)[0], log_std, obs_batch, local_context.rho)
+                    categories = env.categories.repeat(len(observations))
+                    category_masks = [categories == index for index in range(len(CATEGORIES))]
+                    category_masks = [mask for mask in category_masks if bool(mask.any())]
+
+                def measure_actor_kl() -> torch.Tensor:
+                    candidate = action_distribution(policy(obs_batch)[0], log_std, obs_batch, local_context.rho)
+                    per_row = torch.distributions.kl_divergence(reference, candidate).sum(-1)
+                    return torch.stack([per_row.mean(), *(per_row[mask].mean() for mask in category_masks)]).max()
+
             for _ in range(settings.epochs):
                 permutation = torch.randperm(len(obs_batch), device='cuda')
                 for start in range(0, len(obs_batch), settings.minibatch):
                     mb = permutation[start:start + settings.minibatch]
-                    mean, _ = policy(obs_batch[mb])
-                    distribution = (torch.distributions.Normal(mean, log_std.exp().clamp(.05, 1.5)) if local_context is None
-                                    else action_distribution(mean, log_std, obs_batch[mb], local_context.rho))
-                    logratio = distribution.log_prob(act_batch[mb]).sum(-1) - old_logp[mb]
-                    ratio = logratio.exp()
-                    kl = ((ratio - 1) - logratio).mean()
-                    pi_loss = -torch.minimum(ratio * advantage[mb], ratio.clamp(1-settings.clip, 1+settings.clip) * advantage[mb]).mean()
-                    pi_loss -= settings.entropy * distribution.entropy().sum(-1).mean()
-                    optimizer.zero_grad(set_to_none=True)
-                    pi_loss.backward()
-                    gradient = torch.nn.utils.clip_grad_norm_(parameters, 5., foreach=False)
-                    if not bool(torch.isfinite(gradient)):
-                        raise FloatingPointError('Non-finite goal actor gradient')
-                    optimizer.step()
+                    if not stop_early:
+                        mean, _ = policy(obs_batch[mb])
+                        distribution = (torch.distributions.Normal(mean, log_std.exp().clamp(.05, 1.5)) if local_context is None
+                                        else action_distribution(mean, log_std, obs_batch[mb], local_context.rho))
+                        logratio = distribution.log_prob(act_batch[mb]).sum(-1) - old_logp[mb]
+                        ratio = logratio.exp()
+                        kl = ((ratio - 1) - logratio).mean()
+                        pi_loss = -torch.minimum(ratio * advantage[mb], ratio.clamp(1-settings.clip, 1+settings.clip) * advantage[mb]).mean()
+                        pi_loss -= settings.entropy * distribution.entropy().sum(-1).mean()
+                        optimizer.zero_grad(set_to_none=True)
+                        pi_loss.backward()
+                        gradient = torch.nn.utils.clip_grad_norm_(parameters, 5., foreach=False)
+                        if not bool(torch.isfinite(gradient)):
+                            raise FloatingPointError('Non-finite goal actor gradient')
+                        accepted = True
+                        if actor_kl_limit is None:
+                            optimizer.step()
+                        else:
+                            accepted, measured = guarded_actor_step(parameters, optimizer, measure_actor_kl, actor_kl_limit)
+                            if accepted:
+                                accepted_kl = measured
+                            else:
+                                rejected_kl = measured
+                                stop_early = True
+                        if accepted:
+                            update_count += 1
+                            pi_loss_sum += float(pi_loss.detach())
+                            kl_sum += float(kl.detach())
                     value_loss = (value(obs_batch[mb]) - returns[mb]).square().mean()
                     value_optimizer.zero_grad(set_to_none=True)
                     value_loss.backward()
@@ -274,14 +308,12 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
                     if not bool(torch.isfinite(gradient)):
                         raise FloatingPointError('Non-finite goal value gradient')
                     value_optimizer.step()
-                    update_count += 1
-                    pi_loss_sum += float(pi_loss.detach())
+                    value_update_count += 1
                     value_loss_sum += float(value_loss.detach())
-                    kl_sum += float(kl.detach())
-                    if float(kl.detach()) > 1.5 * settings.target_kl:
+                    if actor_kl_limit is None and float(kl.detach()) > 1.5 * settings.target_kl:
                         stop_early = True
                         break
-                if stop_early:
+                if stop_early and actor_kl_limit is None:
                     break
             torch.cuda.synchronize()
             update_seconds = time.perf_counter() - update_started
@@ -291,13 +323,13 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
             env_steps += transitions
             launch_steps += transitions
             row = dict(iteration=iteration, transitions=transitions, actor_optimizer_steps=update_count,
-                       value_optimizer_steps=update_count, reward_mean=raw_reward / transitions,
+                       value_optimizer_steps=value_update_count, reward_mean=raw_reward / transitions,
                        task_reward_mean=task_reward_sum / transitions, progress_sum_m=progress_sum,
                        work_penalty=work_cost * work_sum,
                        absolute_work_j=work_sum, arrivals=arrivals, completed_episodes=completed_episodes,
                        timeout_episodes=timeout_episodes, arena_episodes=arena_episodes,
-                       pi_loss=pi_loss_sum / update_count, value_loss=value_loss_sum / update_count,
-                       approximate_kl=kl_sum / update_count, kl_stop=stop_early,
+                       pi_loss=pi_loss_sum / max(update_count, 1), value_loss=value_loss_sum / value_update_count,
+                       approximate_kl=kl_sum / max(update_count, 1), kl_stop=stop_early,
                        rollout_seconds=rollout_seconds, update_seconds=update_seconds,
                        rollout_samples_per_second=transitions / rollout_seconds,
                        training_samples_per_second=transitions / (rollout_seconds + update_seconds),
@@ -311,6 +343,9 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
             if coverage:
                 row['state_categories'] = {name: dict(zip(CATEGORY_FIELDS, category_sums[i].cpu().tolist()))
                                            for i, name in enumerate(CATEGORIES)}
+            if actor_kl_limit is not None:
+                row['accepted_actor_kl'] = accepted_kl
+                row['rejected_actor_kl'] = rejected_kl
             write_status('training')
             print(json.dumps(row, allow_nan=False), flush=True)
     except Exception as error:
@@ -334,7 +369,7 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
                                             iteration=iteration, env_steps=env_steps, settings=checkpoint_settings,
                                             local_context=local_context)
     actor_change = max(float((tensor.detach() - initial_weights[name]).abs().max()) for name, tensor in policy.named_parameters())
-    if launch_steps and actor_change == 0:
+    if launch_steps and actor_change == 0 and actor_kl_limit is None:
         raise AssertionError('PPO sampled transitions without changing the actor')
     history = status['history']
     duration = sum(row['rollout_seconds'] + row['update_seconds'] for row in history)
@@ -372,6 +407,8 @@ def train(output: Path, settings: PPOSettings, iterations: int, max_seconds: flo
     if coverage:
         sources += ('app/coverage_goal.py', 'app/braking_task.py')
         report['kind'] = 'coverage_goal_ppo_run'
+    if actor_kl_limit is not None:
+        sources += ('app/goal_actor_kl.py',)
     report['source_sha256'] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
     atomic_json(output / 'summary.json', report)
     write_status('complete')

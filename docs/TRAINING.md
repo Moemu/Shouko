@@ -199,7 +199,31 @@ if ($LASTEXITCODE -ne 0) { throw 'Coverage process failed; inspect preserved evi
 
 有界重放精确复现六份首轮 actor/log_std 更新：第一次更新后的全窗口解析 KL 已达 1.34～2.75，原代码仍再更新一次后才按旧 KL 停止。降低学习率并在更新后拒绝越界、恢复参数及 Adam 的内存内重放守住了 0.03 门槛；这不证明修正后任务已能收敛。
 
-另从原自然倒伏两米起点连续执行历史接近动作前 145 步，再归零，4.42 秒完成原速度与一秒停留要求，中途未恢复 fork。它是安全动作解的复现，不是新训练策略或原三目标能力。证据、输入限制及复现命令见[最终路线审计](../research/experiments/FINAL_ROUTE_AUDIT_20261127.md)。未新增在线训练或保存新权重，当前仍为 `route_uncertainty_stop`；[最终修正提案](../research/proposals/2026-11-27/Codex-最终提案-修复更新失控并从完整成功轨迹学习.md)待用户定稿。
+审计从原自然倒伏两米起点连续执行历史接近动作前 145 步，再归零，4.42 秒完成原速度与一秒停留要求。全程只在起点重置一次。该回合属于动作回放，证据、输入和复现命令见[最终路线审计](../research/experiments/FINAL_ROUTE_AUDIT_20261127.md)。
+
+### 完整两米示范与分段拟合
+
+以下使用前述局部因子实验生成的 `runs/local_goal_trial`。先用同一接近 actor 加制动规则收集完整示范，再比较普通 MLP 与分段拟合模型。分段模型保留接近 actor，每步根据 69 维观测选择接近或制动输出。距离阈值及制动参数来自示范。原半径、速度、连续停留和期限一致。
+
+```powershell
+.venv-gpu\Scripts\python.exe -m app.learn_goal_teacher --screen runs/local_goal_trial --output runs/goal_teacher_trial --max-seconds 7200
+.venv-gpu\Scripts\python.exe -m app.fit_goal_braking_student --screen runs/local_goal_trial --data runs/goal_teacher_trial --output runs/goal_teacher_trial/braking-fit --max-seconds 1200
+.venv-gpu\Scripts\python.exe -m app.calibrate_goal_braking_student --screen runs/local_goal_trial --fit runs/goal_teacher_trial/braking-fit --output runs/goal_teacher_trial/calibration --max-seconds 1200
+.venv-gpu\Scripts\python.exe -m app.check_goal_start_settling --screen runs/local_goal_trial --calibration runs/goal_teacher_trial/calibration --output runs/goal_teacher_trial/start-settling --max-seconds 1200
+.venv-gpu\Scripts\python.exe -m app.verify_goal_start_settling --screen runs/local_goal_trial --calibration runs/goal_teacher_trial/calibration --output runs/goal_teacher_trial/start-settling
+```
+
+普通 MLP 在冻结的原起点与 12 个留出中均未通过。分段拟合模型在原起点通过两后端，新扰动留出为原生 6/12、CUDA 9/12。增加 40 毫秒起步阻尼后，冻结模型在两后端各通过 10/12，交集 9/12。对照使用同一组扰动。能力范围为同一个基准身体状态及小扰动。完整结果和哈希见[示范与学生编年](../research/experiments/GOAL_TEACHER_20261127.md)。
+
+本地控制器通过后，可用上述轨迹的开发条件生成示范，并将 18 维动作蒸馏到完整连接组的读出。先按[本机数据指南](LOCAL.md)准备固定图。读取已核验的教师目录，重新生成开发示范，拟合三种固定正则参数，再从原始状态做闭环 CUDA 评估。
+
+```powershell
+.venv-gpu\Scripts\python.exe -m app.fit_goal_graph_readout --screen runs/local_goal_trial --settling runs/goal_teacher_trial/start-settling --output runs/goal_teacher_trial/graph-readout --max-seconds 1200
+```
+
+一轮固定拟合使用 17 条成功示范。冻结完整图读出在原起点和 12 个新 CUDA 留出均未完成，13 条均安全。记录中的较小离线拟合误差和 69→18 前向能力有各自的验证范围。完整闭环结果以独立回合计数。[拟合结果](../research/experiments/GOAL_TEACHER_20261127.md#完整图拟合结果与运行准备)
+
+有界 PPO 更新保护可用于同一混合起点配置。`app.ppo_coverage_goal --guarded-actor` 使用 actor 学习率 3e-6，并在每次候选更新后检查全轮及各起点类别的 KL。超过 0.03 时恢复 actor、探索参数和 Adam。critic 完成预定更新。`--iterations 32` 可复现小规模对照，移除该开关可复现原更新器。两臂用同一个 `--seed 1707`，其余参数见上文混合起点及[实验记录](../research/experiments/GOAL_TEACHER_20261127.md)。
 
 ## 历史世系（G1 时代）
 
