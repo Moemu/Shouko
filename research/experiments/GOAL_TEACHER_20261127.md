@@ -87,3 +87,9 @@
 内部远端复现包带有完整图、冻结学生、校准对照、原 reset、源 actor 与 52 条配对证据轨迹。61 个输入在本机完成压缩包完整性和 SHA-256 核对。用独立目录复算教师能力后，即可在适用的 Linux CUDA 环境运行相同读出拟合。需有实际连通的 SSH、可用 GPU、匹配依赖并确认预算。当前配置的 SSH 检查尚未通过。
 
 本轮已达到局部策略能力门，完整连接组控制仍低于该门。v0.4.0 使用单独冻结、通过源码包验收的发行提交。两条线分别使用已绑定的代码与结果。
+
+## 本机 Linux CUDA 复现预检（2026-11-28）
+
+在 Ubuntu 24.04 WSL2 的空目录解包固定源码与输入。用 Python 3.12 和 `requirements.cloud.lock.txt` 创建干净环境，依赖安装和 `pip check` 均通过。运行 `python -m app.test_goal_training --gpu --output runs/remote-goal-contract`，CUDA 测试通过。运行 `app.verify_goal_start_settling` 复算随包的 52 条轨迹，结果字段与 Windows 一致。CUDA 测试执行本机物理模拟，轨迹复核读取已保存的数据。输入、CUDA 测试和轨迹结果的哈希见 `runs/goal_teacher_20261127/wsl-rehearsal-receipt.json`。
+
+下一步取决于实际远端的 SSH、GPU 可用性和预算。发行候选仍为冻结提交 `9eb380d`。
