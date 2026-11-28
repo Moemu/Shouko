@@ -4,7 +4,7 @@
 // the loaded checkpoint; the static preview fills it from its package and checks the
 // same binding itself before calling in. Both share one renderer, so the record is a
 // parameter rather than module state — neither page has to own the other's bookkeeping.
-import { t } from './i18n.js';
+import { t } from '../i18n.js';
 import { speedError } from './training-series.js';
 import { $, setText, setHTML, setKey, escapeHTML, number } from './dom.js';
 

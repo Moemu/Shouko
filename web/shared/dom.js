@@ -1,7 +1,7 @@
 // DOM and display helpers shared by both pages and by the view renderers they
 // have in common. main.js and preview.js each carried private copies; the shared
 // evaluation renderer would have been a third, so they live here instead.
-import { t, getLang } from './i18n.js';
+import { t, getLang } from '../i18n.js';
 import { finite } from './training-series.js';
 
 export const $ = (id) => document.getElementById(id);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { trainingSeries, trainingMetrics, trainingCapabilities, appendTrainingLog, speedError } from './training-series.js';
+import { trainingSeries, trainingMetrics, trainingCapabilities, appendTrainingLog, speedError } from '../shared/training-series.js';
 
 /** The three real logs under runs/, if they are present on this machine. */
 function realHistory(path) {

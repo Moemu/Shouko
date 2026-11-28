@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { dictionaries, LANGS, t, setLang, getLang, fmtNum } from './i18n.js';
+import { dictionaries, LANGS, t, setLang, getLang, fmtNum } from '../i18n.js';
 
 const [base, ...rest] = LANGS;
 const baseKeys = Object.keys(dictionaries[base]).sort();

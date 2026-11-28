@@ -1,6 +1,6 @@
-// M2 validation: exercise the productized web/brain-webgpu.js module against
-// the same fixtures used by the bench_webgpu prototype (export_reference.py).
-import {checkSupport, ConnectomeBrain} from '/web/brain-webgpu.js?v=2';
+// M2 validation: exercise the productized web/preview/brain-webgpu.js module against
+// the same fixtures used by the prototype in the parent directory.
+import {checkSupport, ConnectomeBrain} from '../../../web/preview/brain-webgpu.js?v=2';
 
 const out = document.getElementById('results');
 const lines = [];
@@ -20,7 +20,7 @@ try {
   log(`support: ${JSON.stringify(support)}`);
   if (!support.supported) throw new Error(support.reason);
 
-  const fetchBin = async (name) => new Uint8Array(await (await fetch(`/bench_webgpu/fixtures/${name}`)).arrayBuffer());
+  const fetchBin = async (name) => new Uint8Array(await (await fetch(`../fixtures/${name}`)).arrayBuffer());
   const [refR, valuesD, preD, ptrD, inputsD, biasD, encD, roD, roBD, nwD, nbD, omD, osD, outD] =
     await Promise.all(['reference.json', 'values.f32.bin', 'pre.i32.bin', 'ptr.i32.bin',
       'inputs.i32.bin', 'bias.f32.bin', 'encoder.f32.bin', 'readout.f32.bin', 'readout_bias.f32.bin',

@@ -231,19 +231,19 @@ The archive includes both checkpoints, the complete graph, physics body, evaluat
 
 Inference and evaluation are reproducible from these assets. The package excludes the Yumi VRM, complete historical training datasets, teacher/ancestor checkpoints and optimizer states. It does not promise byte-identical reconstruction of training or certify the new weights for the production browser preview. The older [v0.2.0 release](https://github.com/Moemu/Shouko/releases/tag/v0.2.0) remains available. `research/provenance/release.json` is an earlier inventory, not the current release manifest.
 
-## Key files
+## Repository layout
 
-- `app/prepare.py`: validates and streams the dataset, builds a traceable subgraph.
-- `app/full_brain.py`: sensory encoding, measured sparse connections and trained readout for the full connectome.
-- `app/yumi_skeleton.py`, `app/yumi_description/`: parse the skeleton from the VRM and build the Yumi physics body.
-- `app/sim.py`: MuJoCo physics and G1 / Yumi body switching.
-- `app/train_full.py`, `app/ppo_yumi.py`: full-graph training and PPO fine-tuning.
-- `app/imitate_yumi.py`, `app/train_sensory_readout.py`: teacher labels, student-state collection, and readout/sensory-column fitting.
-- `app/evaluate_direction.py`, `app/release_evidence.py`: direction evaluation, full-trajectory corridor checks and bound release reports.
-- `app/export_preview_weights.py`, `app/serve_preview.py`: preview weight export and the local static preview server.
-- `app/studio_server.py`: mainline studio service, training control and hash-bound evaluation display.
-- `web/`: Three.js / VRM visualization and the experiment UI.
-- `research/REPORT.md`: literature review, method, results, compute and unfinished scope.
+| Directory | Purpose |
+| --- | --- |
+| [`app/`](docs/REPOSITORY.md#python-后端) | Studio server, connectome, MuJoCo simulation, training and evaluation |
+| [`web/`](docs/REPOSITORY.md#前端) | Studio UI in `studio/`, browser simulation in `preview/`, shared UI in `shared/`, tests in `tests/` |
+| [`benchmarks/`](docs/REPOSITORY.md#基准测试) | CPU timing, WebGPU inference and MuJoCo-WASM parity |
+| [`docs/`](docs/README.md) | Local setup, cloud deployment, browser hosting and training guides |
+| [`research/`](research/README.md) | Main report, experiment history, proposals, provenance and release records |
+| `assets/` | Screenshots for the README and release notes |
+| `runs/`, `data/`, `artifacts/`, `vendor/` | Run outputs and evidence, connectome data, preview packages and upstream checkouts |
+
+See the [repository map](docs/REPOSITORY.md) for Python modules and benchmark commands.
 
 ## About
 ### License

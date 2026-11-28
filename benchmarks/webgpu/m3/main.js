@@ -1,7 +1,7 @@
 // M3 closed-loop parity: ConnectomeBrain (WebGPU) + BodyWasm (MuJoCo-WASM)
 // vs the Python CPU reference (parity_closed_loop.py), seed 4242, 500 steps.
-import {checkSupport, ConnectomeBrain} from '/web/brain-webgpu.js?v=2';
-import {BodyWasm} from '/web/body-wasm.js';
+import {checkSupport, ConnectomeBrain} from '../../../web/preview/brain-webgpu.js?v=2';
+import {BodyWasm} from '../../../web/preview/body-wasm.js';
 
 const out = document.getElementById('results');
 const lines = [];
@@ -28,7 +28,7 @@ try {
   const support = await checkSupport();
   if (!support.supported) throw new Error(support.reason);
 
-  const fetchBin = async (name) => new Uint8Array(await (await fetch(`/bench_webgpu/fixtures/${name}`)).arrayBuffer());
+  const fetchBin = async (name) => new Uint8Array(await (await fetch(`../fixtures/${name}`)).arrayBuffer());
   const [refR, valuesD, preD, ptrD, inputsD, biasD, encD, roD, roBD, nwD, nbD, omD, osD, outD] =
     await Promise.all(['reference.json', 'values.f32.bin', 'pre.i32.bin', 'ptr.i32.bin',
       'inputs.i32.bin', 'bias.f32.bin', 'encoder.f32.bin', 'readout.f32.bin', 'readout_bias.f32.bin',
@@ -62,9 +62,9 @@ try {
   const body = await BodyWasm.load({
     // No wasmUrl: this harness loads the glue's own sibling copy, as it did when
     // the parity numbers in the report were measured.
-    glueUrl: '/bench_mujoco/public/mujoco.js',
-    sceneUrl: '/bench_mujoco/public/scene.xml',
-    includeUrl: '/bench_mujoco/public/yumi.xml',
+    glueUrl: '/benchmarks/mujoco/public/mujoco.js',
+    sceneUrl: '/benchmarks/mujoco/public/scene.xml',
+    includeUrl: '/benchmarks/mujoco/public/yumi.xml',
     config,
   });
   body.reset(parity.initial_qvel);

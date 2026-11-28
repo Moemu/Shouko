@@ -1,13 +1,13 @@
-import './style.css';
+import '../shared/style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import { activityDisplay } from './brain-activity.js';
-import { t, getLang, setLang, applyStatic, fmtNum } from './i18n.js';
-import { trainingMetrics, trainingCapabilities, appendTrainingLog, speedError, finite } from './training-series.js';
-import { $, setText, setHTML, setKey, escapeHTML, number } from './dom.js';
-import * as evaluationView from './evaluation-view.js';
+import { activityDisplay } from '../shared/brain-activity.js';
+import { t, getLang, setLang, applyStatic, fmtNum } from '../i18n.js';
+import { trainingMetrics, trainingCapabilities, appendTrainingLog, speedError, finite } from '../shared/training-series.js';
+import { $, setText, setHTML, setKey, escapeHTML, number } from '../shared/dom.js';
+import * as evaluationView from '../shared/evaluation-view.js';
 
 const theme = getComputedStyle(document.documentElement);
 const colorToken = (name) => theme.getPropertyValue(name).trim();

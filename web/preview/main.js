@@ -1,21 +1,21 @@
 // Standalone browser preview: ConnectomeBrain (WebGPU) + BodyWasm (MuJoCo-WASM)
 // + PreviewLoop, rendered with the same VRM avatar and brain panel as the
 // studio workbench, but with no server behind it.
-import './style.css';
+import '../shared/style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
-import { activityDisplay } from './brain-activity.js';
-import { t, getLang, setLang, applyStatic } from './i18n.js';
-import { $, setText, setHTML, setKey, showView } from './dom.js';
-import * as evaluationView from './evaluation-view.js';
+import { activityDisplay } from '../shared/brain-activity.js';
+import { t, getLang, setLang, applyStatic } from '../i18n.js';
+import { $, setText, setHTML, setKey, showView } from '../shared/dom.js';
+import * as evaluationView from '../shared/evaluation-view.js';
 import { checkSupport, ConnectomeBrain } from './brain-webgpu.js';
 import { BodyWasm } from './body-wasm.js';
 import { PreviewLoop } from './preview-loop.js';
 // The research view links the full report; vite emits it as a hashed asset so the
 // static host needs no extra configuration for it.
-import reportUrl from '../research/REPORT.md?url';
+import reportUrl from '../../research/REPORT.md?url';
 
 let toastTimer;
 function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 4200); }

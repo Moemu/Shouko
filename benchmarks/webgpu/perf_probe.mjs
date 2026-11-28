@@ -1,5 +1,5 @@
 // Scratch perf probe: attach to the visible Edge preview tab via CDP and
-// sample rAF gaps + long tasks. Deletable with the rest of bench_webgpu/.
+// sample rAF gaps + long tasks. Deletable with the rest of benchmarks/webgpu/.
 const list = await (await fetch('http://127.0.0.1:9333/json/list')).json();
 const want = process.argv[2] || 'preview.html';
 const page = list.find(t => t.type === 'page' && t.url.includes('preview'));

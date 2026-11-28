@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { FILE_KINDS } from './brain-webgpu.js';
+import { FILE_KINDS } from '../preview/brain-webgpu.js';
 
-const root = new URL('../artifacts/preview/', import.meta.url);
+const root = new URL('../../artifacts/preview/', import.meta.url);
 if (!existsSync(new URL('meta.json', root))) {
   console.log('Preview package: none exported; skipped (run app/export_preview_weights.py).');
   process.exit(0);
@@ -81,7 +81,7 @@ console.log(`Preview package: ${Object.keys(meta.files).length} tensors + scene 
 // The preview was originally served straight from the repository root, so its
 // asset URLs pointed at /web/... and /node_modules/... and no deployed host could
 // resolve them. These assertions are what catch a return to that state.
-const dist = new URL('../web/dist/', import.meta.url);
+const dist = new URL('../dist/', import.meta.url);
 if (!existsSync(new URL('preview.html', dist))) {
   console.log('Built pages: web/dist not built; skipped (run npm run build).');
 } else {

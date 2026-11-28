@@ -16,7 +16,7 @@ const PROJECT_ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 const EXTERNAL = {
   '/artifacts/preview/': resolve(PROJECT_ROOT, 'artifacts/preview'),
-  '/bench_mujoco/public/': resolve(PROJECT_ROOT, 'bench_mujoco/public'),
+  '/benchmarks/mujoco/public/': resolve(PROJECT_ROOT, 'benchmarks/mujoco/public'),
 };
 
 const MIME = {

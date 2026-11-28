@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "test": "node web/brain-activity.test.js && node web/i18n.test.js && node web/training-series.test.js && node web/evaluation-view.test.js && node web/preview-package.test.js"
+    "test": "node web/tests/brain-activity.test.js && node web/tests/i18n.test.js && node web/tests/training-series.test.js && node web/tests/evaluation-view.test.js && node web/tests/preview-package.test.js"
   },
   "dependencies": {
     "three": "^0.180.0",

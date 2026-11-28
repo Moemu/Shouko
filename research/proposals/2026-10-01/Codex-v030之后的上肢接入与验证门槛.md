@@ -47,7 +47,7 @@ v0.3.0 已有可保留的下肢基线。当前最缺的是可验证的上肢物�
 
 [yumi.xml](../../../app/yumi_description/yumi.xml) 将躯干、头和双臂合并进骨盆上的 25.7 kg 刚体，没有肩肘关节。本轮直接求和 XML 的显式质量，结果为 **38.04 kg**。文件注释中的“38 kg”是近似；这些质量和惯量是建模假设，不是人体测量值。
 
-[main.js](../../../web/main.js) 和 [preview.js](../../../web/preview.js) 中，上臂旋转来自腿角 `-q[i] * 0.48`，下臂采用固定姿态。显示骨骼的运动不向 MuJoCo 施加上肢力矩。当前截图不能证明双臂参与平衡。
+[工作室入口](../../../web/studio/main.js)和[预览入口](../../../web/preview/main.js)中，上臂旋转来自腿角 `-q[i] * 0.48`，下臂采用固定姿态。显示骨骼的运动不向 MuJoCo 施加上肢力矩。当前截图不能证明双臂参与平衡。
 
 ## 3. 先做必要的接口整理
 
@@ -60,7 +60,7 @@ v0.3.0 已有可保留的下肢基线。当前最缺的是可验证的上肢物�
 | [full_brain.py](../../../app/full_brain.py) | 网络构造可接动作维度，检查点读取仍限制 47/50 维 | 同步版本化观测布局、动作布局和检查点校验，不能只改矩阵尺寸 |
 | [train_sensory_readout.py](../../../app/train_sensory_readout.py) | 感觉训练包装器要求 50 维，针对 vy 列 | 明确新的可训练列和行，审计梯度、输入响应与冻结边界 |
 | [evaluate_direction.py](../../../app/evaluate_direction.py)、[ppo_yumi.py](../../../app/ppo_yumi.py) | 现有任务围绕下肢和 12 维动作设计 | 保持腿部指标语义；增加上肢量程、能量、碰撞与恢复指标 |
-| [body-wasm.js](../../../web/body-wasm.js)、前端骨骼映射 | 动作数组和循环为 12，摆臂是显示效果 | 新身体按实际肩肘状态渲染，停用对应装饰摆臂；旧身体仍保留原显示 |
+| [body-wasm.js](../../../web/preview/body-wasm.js)、前端骨骼映射 | 动作数组和循环为 12，摆臂是显示效果 | 新身体按实际肩肘状态渲染，停用对应装饰摆臂；旧身体仍保留原显示 |
 | [export_preview_weights.py](../../../app/export_preview_weights.py)、[release_evidence.py](../../../app/release_evidence.py) | 发布证据与现有检查点、物理接口及 XML 绑定 | 新身体必须产生新证据，禁止把 v0.3.0 的 72/72 贴到新身体上 |
 
 不建议把 XML 遍历顺序当作关节协议。新增双臂可能改变后续 qpos/qvel 地址，即使总长度对了，左右腿也可能错位。应在加载时核对关节名、轴、状态地址、执行器地址、home、PD 参数及动作尺度。

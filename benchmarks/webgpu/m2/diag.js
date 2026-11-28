@@ -1,5 +1,5 @@
 // Read back module GPU buffers and compare against fixtures.
-import {ConnectomeBrain} from '/web/brain-webgpu.js';
+import {ConnectomeBrain} from '../../../web/preview/brain-webgpu.js';
 
 const out = document.getElementById('results');
 const lines = [];
@@ -15,7 +15,7 @@ const maxAbs = (a, b) => {
 };
 
 try {
-  const fetchBin = async (name) => new Uint8Array(await (await fetch(`/bench_webgpu/fixtures/${name}`)).arrayBuffer());
+  const fetchBin = async (name) => new Uint8Array(await (await fetch(`../fixtures/${name}`)).arrayBuffer());
   const [refR, valuesD, preD, ptrD, biasD] =
     await Promise.all(['reference.json', 'values.f32.bin', 'pre.i32.bin', 'ptr.i32.bin', 'bias.f32.bin'].map(fetchBin));
   const ref = JSON.parse(new TextDecoder().decode(refR));

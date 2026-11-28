@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { activityDisplay } from './brain-activity.js';
+import { activityDisplay } from '../shared/brain-activity.js';
 
 const frame = (time, activity, episode = 1) => ({ time, activity, episode });
 const previous = frame(1, [0.2, 0.2, 0.2]);

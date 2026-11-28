@@ -1,6 +1,6 @@
 """Scratch benchmark: CPU preview-loop timing, mirroring studio_server.load_checkpoint.
 
-Run: .venv/Scripts/python.exe bench_preview_cpu.py [robot] [checkpoint]
+Run: .venv/Scripts/python.exe benchmarks/preview_cpu.py [robot] [checkpoint]
 ASCII-only output (GBK console).
 """
 import sys
@@ -11,7 +11,7 @@ import numpy as np
 import psutil
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.full_brain import ConnectomePolicy, checkpoint_configuration
 from app.sim import Body

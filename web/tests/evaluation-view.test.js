@@ -3,7 +3,7 @@
 // previously owned by a listener that lived outside the renderer, so moving the renderer
 // to a shared module silently left the page with a report that never appeared.
 import assert from 'node:assert/strict';
-import { t } from './i18n.js';
+import { t } from '../i18n.js';
 
 const elements = new Map();
 const makeElement = (id) => ({
@@ -19,7 +19,7 @@ globalThis.document = {
   },
 };
 
-const { renderEvaluation, setEvaluationState } = await import('./evaluation-view.js');
+const { renderEvaluation, setEvaluationState } = await import('../shared/evaluation-view.js');
 const el = (id) => document.getElementById(id);
 
 const walk = (seed, overrides = {}) => ({

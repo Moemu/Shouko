@@ -16,6 +16,6 @@ await new Promise(r => setTimeout(r, 1500));
 const state = await evalJs(`(() => { const l = window.__preview; return {running: l && l.running, vis: document.visibilityState, name: document.querySelector('.avatar-name')?.textContent, conn: document.getElementById('connection')?.textContent, speedState: document.getElementById('speedState')?.textContent, meta: document.getElementById('stageMeta')?.textContent, rms: document.getElementById('activityRms')?.textContent, chip: document.getElementById('datasetChip')?.textContent, hash: document.getElementById('checkpointHash')?.textContent}; })()`);
 console.log(JSON.stringify(state));
 const shot = await send('Page.captureScreenshot', {format: 'png'});
-fs.writeFileSync('bench_webgpu/preview_fixed.png', Buffer.from(shot.data, 'base64'));
-console.log('saved bench_webgpu/preview_fixed.png');
+fs.writeFileSync(new URL('./preview_fixed.png', import.meta.url), Buffer.from(shot.data, 'base64'));
+console.log('saved benchmarks/webgpu/preview_fixed.png');
 process.exit(0);

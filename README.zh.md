@@ -231,19 +231,19 @@ v0.3.0 包内提供 `models/primary.pt`（`1e1c3160`）和 `models/replica.pt`�
 
 这些资产支持推理与评估复现。包内不含 Yumi VRM、完整历史训练数据、教师与祖先检查点，以及优化器状态。它不承诺逐字节重建训练，也不代表新权重已经通过生产浏览器验收。旧 [v0.2.0 发行](https://github.com/Moemu/Shouko/releases/tag/v0.2.0)继续保留。`research/provenance/release.json` 是早期清单，不是当前发行清单。
 
-## 主要文件
+## 仓库结构
 
-- `app/prepare.py`：校验与流式导入数据，建立可追溯子图。
-- `app/full_brain.py`：完整连接组的感觉编码、实测稀疏连接与训练读出。
-- `app/yumi_skeleton.py`、`app/yumi_description/`：从 VRM 解析骨架，生成 Yumi 物理身体。
-- `app/sim.py`：MuJoCo 物理与 G1 / Yumi 身体切换。
-- `app/train_full.py`、`app/ppo_yumi.py`：全图训练与 PPO 微调。
-- `app/imitate_yumi.py`、`app/train_sensory_readout.py`：教师标注、学生状态采集，以及读出和感觉列拟合。
-- `app/evaluate_direction.py`、`app/release_evidence.py`：方向评估、全程走廊检查与绑定检查点的发行报告。
-- `app/export_preview_weights.py`、`app/serve_preview.py`：预览权重导出与本地静态预览服务。
-- `app/studio_server.py`：主线工作室服务、训练控制与哈希绑定的评估展示。
-- `web/`：Three.js / VRM 可视化和中文实验界面。
-- `research/REPORT.md`：论文调研、方法、结果、算力与未完成范围。
+| 目录 | 用途 |
+| --- | --- |
+| [`app/`](docs/REPOSITORY.md#python-后端) | 工作室服务、连接组、MuJoCo 仿真、训练与评估 |
+| [`web/`](docs/REPOSITORY.md#前端) | `studio/` 工作室界面、`preview/` 浏览器仿真、`shared/` 共享界面、`tests/` 测试 |
+| [`benchmarks/`](docs/REPOSITORY.md#基准测试) | CPU 计时、WebGPU 推理与 MuJoCo-WASM 一致性验证 |
+| [`docs/`](docs/README.md) | 本机安装、云端部署、浏览器托管与训练指南 |
+| [`research/`](research/README.md) | 主报告、实验编年、提案、溯源与发行记录 |
+| `assets/` | README 与发行说明的截图 |
+| `runs/`、`data/`、`artifacts/`、`vendor/` | 运行产物与证据、连接组数据、预览权重包与上游检出 |
+
+Python 模块和基准命令见[仓库索引](docs/REPOSITORY.md)。
 
 ## 关于
 ### 许可证

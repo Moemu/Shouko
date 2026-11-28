@@ -77,7 +77,7 @@ fn gather(@builtin(global_invocation_id) gid: vec3<u32>) {
 }
 `;
 
-// Exported so the package check (web/preview-package.test.js) validates a
+// Exported so the package check (web/tests/preview-package.test.js) validates a
 // generated package against this same contract instead of a second copy of it.
 export const FILE_KINDS = {
   values: {type: Float32Array, size: (m) => m.nnz},

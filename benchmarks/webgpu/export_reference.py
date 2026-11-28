@@ -1,7 +1,7 @@
 """Scratch: export WebGPU benchmark fixtures from runs/yumi/best.pt.
 
-Outputs to bench_webgpu/fixtures/: raw binary tensors + reference outputs.
-Run: .venv-gpu/Scripts/python.exe bench_webgpu/export_reference.py
+Outputs to benchmarks/webgpu/fixtures/: raw binary tensors + reference outputs.
+Run: .venv-gpu/Scripts/python.exe benchmarks/webgpu/export_reference.py
 """
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 import sys
 sys.path.insert(0, str(ROOT))
 

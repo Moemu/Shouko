@@ -38,7 +38,7 @@ from app.sim import Body  # noqa: E402
 
 SAMPLE_COUNT = 2048
 RESET_SEED = 4242
-MUJOCO_PACKAGE = Path('bench_mujoco/node_modules/@mujoco/mujoco')
+MUJOCO_PACKAGE = Path('benchmarks/mujoco/node_modules/@mujoco/mujoco')
 
 
 def sha256_hex(path):
@@ -76,10 +76,8 @@ def somata_sample(coords):
 def copy_mujoco(out):
     """Copy the MuJoCo-WASM build the browser body runs on into the package.
 
-    `bench_mujoco/public/` used to hold hand-copied glue and wasm with no recorded
-    provenance. Taking them from the pinned npm package instead keeps the package
-    self-contained and its origin reproducible, and lets the page verify both
-    files like any other artifact.
+    The pinned npm package supplies both files. Record its version and both
+    hashes so the browser can verify the exported files.
     """
     source = ROOT / MUJOCO_PACKAGE
     version = json.loads((source / 'package.json').read_text())['version']
