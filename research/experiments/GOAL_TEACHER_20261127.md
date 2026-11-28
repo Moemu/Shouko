@@ -93,3 +93,11 @@
 在 Ubuntu 24.04 WSL2 的空目录解包固定源码与输入。用 Python 3.12 和 `requirements.cloud.lock.txt` 创建干净环境，依赖安装和 `pip check` 均通过。运行 `python -m app.test_goal_training --gpu --output runs/remote-goal-contract`，CUDA 测试通过。运行 `app.verify_goal_start_settling` 复算随包的 52 条轨迹，结果字段与 Windows 一致。CUDA 测试执行本机物理模拟，轨迹复核读取已保存的数据。输入、CUDA 测试和轨迹结果的哈希见 `runs/goal_teacher_20261127/wsl-rehearsal-receipt.json`。
 
 下一步取决于实际远端的 SSH、GPU 可用性和预算。发行候选仍为冻结提交 `9eb380d`。
+
+## AutoDL 实例预检（2026-11-28）
+
+用户提供更新的 SSH 目标后，使用既有可信主机密钥完成认证。实例为 RTX 4090 D。基础镜像的 Python 3.12.3 和 PyTorch 2.12.1+cu130 通过 CUDA 张量运算。独立目录复用镜像中的 PyTorch，并按 `requirements.cloud.lock.txt` 补齐依赖。`python -m app.test_goal_training --gpu --output runs/remote-goal-contract` 在该实例通过。测试报告绑定了五份源码的 SHA-256。
+
+远端逐项校验了内部复现包的 61 个输入。`app.verify_goal_start_settling` 复算 52 条存档轨迹，结果与本机一致。冻结控制器在两个物理后端各通过 10/12，9 条相同扰动在两端均通过。此项复核读取存档轨迹。真实远端的物理执行由 CUDA 测试验证。输入和结果身份见 `runs/goal_teacher_20261127/updated-target-readiness.json`。
+
+远端技术预检已通过。训练和实例保留的预算仍待确认。远端尚未启动训练。

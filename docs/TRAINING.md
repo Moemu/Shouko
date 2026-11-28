@@ -225,7 +225,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Coverage process failed; inspect preserved evi
 
 有界 PPO 更新保护可用于同一混合起点配置。`app.ppo_coverage_goal --guarded-actor` 使用 actor 学习率 3e-6，并在每次候选更新后检查全轮及各起点类别的 KL。超过 0.03 时恢复 actor、探索参数和 Adam。critic 完成预定更新。`--iterations 32` 可复现小规模对照，移除该开关可复现原更新器。两臂用同一个 `--seed 1707`，其余参数见上文混合起点及[实验记录](../research/experiments/GOAL_TEACHER_20261127.md)。
 
-远端复现包已在本机 Ubuntu 24.04 WSL2 的干净 Python 3.12 环境完成依赖安装、CUDA 测试和 52 条归档轨迹复核。实际远端仍需核对 SSH、GPU 和预算。[Linux CUDA 复现记录](../research/experiments/GOAL_TEACHER_20261127.md#本机-linux-cuda-复现预检2026-11-28)
+远端复现包已在本机 Ubuntu 24.04 WSL2 的干净 Python 3.12 环境完成依赖安装、CUDA 测试和 52 条归档轨迹复核。随后提供的 AutoDL RTX 4090 D 实例也通过依赖安装、CUDA 测试和相同轨迹复核。远端训练与实例保留预算仍待确认。[AutoDL 实例预检](../research/experiments/GOAL_TEACHER_20261127.md#autodl-实例预检2026-11-28)
 
 ## 历史世系（G1 时代）
 
